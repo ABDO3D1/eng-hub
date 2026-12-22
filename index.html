@@ -321,6 +321,7 @@
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btn-back-home" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition" style="background: var(--surface-2); border-color: var(--border);">كل المحاضرات</button>
         <button id="btn-open-resources" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border border-sky-400/50 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 transition">المصادر 📚</button>
+        <button id="btn-open-constants" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border border-violet-400/50 bg-violet-500/15 text-violet-300 hover:bg-violet-500/25 transition">الثوابت 🔢</button>
         <button id="btn-open-formulas" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-400/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition">قوانين 📐</button>
         <button id="btn-open-flashcards" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border border-indigo-400/50 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 transition">فلاش كاردز</button>
         <button id="btn-open-vault" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-400/50 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 transition">دفتر أخطائي <span id="vault-count-badge" class="inline-block px-1.5 rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
@@ -518,11 +519,23 @@
     </div>
   </div>
 
+  <!-- Physical Constants Sheet Modal -->
+  <div id="constants-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-3 sm:p-6">
+    <div class="card max-w-4xl w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl border-violet-400/40">
+      <div class="px-5 py-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface-2);">
+        <h3 class="font-extrabold text-base sm:text-lg text-violet-400">🔢 ورقة الثوابت الفيزيائية الكاملة (Ch 1–7)</h3>
+        <button id="btn-close-constants" class="px-3 py-1 rounded-lg text-xs font-bold border" style="border-color: var(--border);">إغلاق</button>
+      </div>
+      <div id="constants-tabs" class="px-4 py-2.5 border-b flex flex-wrap gap-1.5" style="border-color: var(--border);"></div>
+      <div id="constants-body" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+    </div>
+  </div>
+
   <!-- Quick Formula Sheet Modal -->
   <div id="formulas-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-3 sm:p-6">
     <div class="card max-w-4xl w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl border-emerald-400/40">
       <div class="px-5 py-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface-2);">
-        <h3 class="font-extrabold text-base sm:text-lg text-emerald-400">📐 ورقة القوانين المجمّعة (Ch 1–7)</h3>
+        <h3 class="font-extrabold text-base sm:text-lg text-emerald-400">📐 ورقة القوانين والثوابت الكاملة — 88 قانون (Ch 1–7)</h3>
         <button id="btn-close-formulas" class="px-3 py-1 rounded-lg text-xs font-bold border" style="border-color: var(--border);">إغلاق</button>
       </div>
       <div id="formula-tabs" class="px-4 py-2.5 border-b flex flex-wrap gap-1.5" style="border-color: var(--border);"></div>
@@ -1593,34 +1606,134 @@ const LECTURES = DATA.lectures;
     document.getElementById("btn-close-resources").addEventListener("click", closeRes);
     resModal.addEventListener("click", (e) => { if (e.target === resModal) closeRes(); });
 
+    
+    // ==================== PHYSICAL CONSTANTS SHEET MODAL ====================
+    const CONSTANTS = [{"ch": 1, "name": "Speed of Light (c)", "val": "3.00 × 10⁸ m/s", "note": "سرعة الضوء في الفراغ"}, {"ch": 1, "name": "Universal Gravitational Constant (G)", "val": "6.67 × 10⁻¹¹ N·m²/kg²", "note": "ثابت الجذب العام"}, {"ch": 1, "name": "1 inch → cm", "val": "1 in = 2.54 cm", "note": "معامل تحويل الطول الأساسي"}, {"ch": 1, "name": "1 meter → feet", "val": "1 m = 3.281 ft", "note": "تحويل المتر إلى قدم"}, {"ch": 1, "name": "Speed Factor", "val": "1 m/s = 3.6 km/h", "note": "من km/h إلى m/s اقسم على 3.6"}, {"ch": 2, "name": "Gravitational Accel. (g — SI)", "val": "9.80 m/s²", "note": "عجلة الجاذبية الأرضية (في السقوط الحر a = −g)"}, {"ch": 2, "name": "Gravitational Accel. (g — Imperial)", "val": "32.2 ft/s²", "note": "عجلة الجاذبية بوحدة القدم/ثانية²"}, {"ch": 3, "name": "Unit Vector Magnitude", "val": "|î| = |ĵ| = |k̂| = 1", "note": "بلا وحدات (dimensionless)"}, {"ch": 4, "name": "1 Pascal (Pa)", "val": "1 Pa = 1 N/m²", "note": "وحدة الضغط والإجهاد ومعاملات المرونة"}, {"ch": 5, "name": "Fresh Water Density (ρ_water)", "val": "1,000 kg/m³ = 1.00 g/cm³", "note": "الكثافة المرجعية لحساب Specific Gravity"}, {"ch": 5, "name": "Seawater Density (ρ_sea)", "val": "1,025 – 1,030 kg/m³", "note": "أكبر من الماء العذب بسبب الأملاح"}, {"ch": 5, "name": "Ice Density (ρ_ice)", "val": "917 – 920 kg/m³", "note": "لذلك يطفو الثلج (~92% مغمور في الماء)"}, {"ch": 5, "name": "Mercury Density (ρ_Hg)", "val": "13,600 kg/m³ = 13.6 g/cm³", "note": "الزئبق في البارومتر والمانومتر"}, {"ch": 5, "name": "Air Density (ρ_air, STP)", "val": "1.29 – 1.30 kg/m³", "note": "تُستخدم في مسائل الرياح ورفع السقف"}, {"ch": 5, "name": "Standard Atmospheric Pressure (P₀)", "val": "1 atm = 1.013 × 10⁵ Pa = 760 mmHg", "note": "تساوي أيضاً 76 cmHg = 101.3 kPa"}, {"ch": 5, "name": "Water Surface Tension (T)", "val": "0.073 N/m (72.8 mN/m)", "note": "عند 20°C (زاوية التلامس مع زجاج نظيف α = 0°)"}, {"ch": 6, "name": "1 Newton in dynes", "val": "1 N = 10⁵ dyne = 10⁵ g·cm/s²", "note": "التحويل بين SI و CGS"}, {"ch": 6, "name": "1 Pound-force (lb)", "val": "1 lb = 4.45 N", "note": "تحويل القوة من الرطل إلى نيوتن"}, {"ch": 6, "name": "Earth Gravity (g_Earth)", "val": "9.80 m/s²", "note": "الوزن W = mg على الأرض"}, {"ch": 6, "name": "Moon Gravity (g_Moon)", "val": "1.63 m/s² (≈ g/6)", "note": "الكتلة ثابتة والوزن يتغير على القمر!"}, {"ch": 7, "name": "Absolute Zero", "val": "0 K = −273.15 °C", "note": "أقل درجة حرارة ممكنة (273.15 للتحويل الدقيق)"}, {"ch": 7, "name": "Universal Gas Constant (R)", "val": "8.314 J / (mol·K)", "note": "في قانون الغاز المثالي PV = nRT"}, {"ch": 7, "name": "Avogadro's Number (N_A)", "val": "6.02 × 10²³ mol⁻¹", "note": "عدد الجزيئات في مول واحد"}, {"ch": 7, "name": "Boltzmann Constant (k_B)", "val": "1.38 × 10⁻²³ J/K", "note": "k_B = R / N_A (في PV = N k_B T)"}, {"ch": 7, "name": "Molar Volume at STP", "val": "22.4 L = 22.4 × 10⁻³ m³", "note": "حجم 1 مول من غاز مثالي عند STP"}, {"ch": 7, "name": "Calorie ↔ Joule", "val": "1 cal = 4.186 J | 1 J = 0.239 cal", "note": "1 kcal = 1,000 cal = 4,186 J"}, {"ch": 7, "name": "Specific Heat of Water (c_w)", "val": "4,186 J/kg·°C = 1.00 cal/g·°C", "note": "للماء السائل بين 0°C و 100°C"}, {"ch": 7, "name": "Specific Heat of Ice (c_ice)", "val": "2,090 J/kg·°C = 0.50 cal/g·°C", "note": "للثلج تحت 0°C"}, {"ch": 7, "name": "Specific Heat of Steam (c_steam)", "val": "2,010 J/kg·°C = 0.48 cal/g·°C", "note": "لبخار الماء فوق 100°C"}, {"ch": 7, "name": "Latent Heat of Fusion (L_f, water)", "val": "3.33 × 10⁵ J/kg = 80 cal/g", "note": "انصهار الثلج / تجمد الماء عند 0°C"}, {"ch": 7, "name": "Latent Heat of Vaporization (L_v)", "val": "2.26 × 10⁶ J/kg = 540 cal/g", "note": "غليان الماء / تكاثف البخار عند 100°C"}, {"ch": 7, "name": "Stefan–Boltzmann Constant (σ)", "val": "5.67 × 10⁻⁸ W/(m²·K⁴)", "note": "في قانون الإشعاع P = e σ A T⁴"}, {"ch": 7, "name": "Polystyrene Foam k", "val": "0.010 W/(m·°C)", "note": "معامل التوصيل الحراري في مثال الثلاجة"}, {"ch": 7, "name": "Steel α (linear expansion)", "val": "11 × 10⁻⁶ /°C", "note": "β_steel = 3α = 3.3 × 10⁻⁵ /°C"}, {"ch": 7, "name": "Gasoline β (volume expansion)", "val": "1.24 × 10⁻⁴ /°C", "note": "تُستخدم في مسائل انسكاب الخزان"}];
+    let activeConstCh = 0;
+    function renderConstants() {
+      const tabs = document.getElementById("constants-tabs");
+      const body = document.getElementById("constants-body");
+      if (!tabs || !body) return;
+      const tabItems = [{ id: 0, label: "الكل" }].concat(LECTURES.map(l => ({ id: l.id, label: l.code })));
+      tabs.innerHTML = tabItems.map(t => `<button type="button" data-cch="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${activeConstCh === t.id ? "bg-violet-500/25 border-violet-400 text-violet-300" : "border-slate-600/50 opacity-75 hover:opacity-100"}">${t.label}</button>`).join("");
+      const items = activeConstCh === 0 ? CONSTANTS : CONSTANTS.filter(c => c.ch === activeConstCh);
+      body.innerHTML = items.map(c => `
+        <div class="card-soft p-3.5 space-y-1 border border-violet-500/20">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-violet-400 ltr">${c.name}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 ltr">Ch ${c.ch}</span>
+          </div>
+          <div class="font-mono text-sm font-bold ltr py-1 px-2 rounded-lg bg-black/20">${c.val}</div>
+          <div class="text-[11px] rtl-box" style="color: var(--muted);">${c.note}</div>
+        </div>
+      `).join("");
+    }
+    const constModal = document.getElementById("constants-modal");
+    const closeConst = () => { constModal.classList.add("hidden"); constModal.classList.remove("flex"); };
+    document.getElementById("btn-open-constants").addEventListener("click", () => {
+      renderConstants();
+      constModal.classList.remove("hidden");
+      constModal.classList.add("flex");
+    });
+    document.getElementById("btn-close-constants").addEventListener("click", closeConst);
+    constModal.addEventListener("click", (e) => { if (e.target === constModal) closeConst(); });
+    document.getElementById("constants-tabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cch]");
+      if (!b) return;
+      activeConstCh = Number(b.getAttribute("data-cch"));
+      renderConstants();
+    });
+
     // ==================== FORMULA SHEET MODAL ====================
     const FORMULAS = [
-      { ch: 1, name: "Speed Conversion", eq: "1 m/s = 3.6 km/h", note: "من km/h إلى m/s اقسم على 3.6" },
-      { ch: 1, name: "Volume Conversion", eq: "1 m³ = 10⁶ cm³ | 1 cm³ = 10³ mm³", note: "معامل التحويل يتكعّب للحجم" },
-      { ch: 1, name: "Surface Tension Dim.", eq: "[T] = [F/L] = MT⁻²", note: "قوة لكل طول وليس مساحة" },
-      { ch: 2, name: "Kinematics (1)", eq: "v𝑓 = vᵢ + at", note: "عندما تكون العجلة ثابتة" },
-      { ch: 2, name: "Kinematics (2)", eq: "Δx = vᵢt + ½at²", note: "الإزاحة بدون السرعة النهائية" },
-      { ch: 2, name: "Kinematics (3)", eq: "v𝑓² = vᵢ² + 2aΔx", note: "بدون زمن! ممتازة للسقوط الحر" },
-      { ch: 2, name: "Free Fall Max Height", eq: "H = v₀² / (2g)", note: "عند أقصى ارتفاع v = 0 لكن a = −g" },
-      { ch: 3, name: "Polar ↔ Cartesian", eq: "x = r cosθ , y = r sinθ | r = √(x²+y²)", note: "حدد الربع الأول قبل tan⁻¹(y/x)" },
-      { ch: 3, name: "Vector Sum Magnitude", eq: "C = √(Cₓ² + Cᵧ²)", note: "Cₓ = Aₓ + Bₓ و Cᵧ = Aᵧ + Bᵧ" },
-      { ch: 4, name: "Stress & Strain", eq: "σ = F/A (Pa) | ε = ΔL/L₀", note: "الانفعال بدون وحدات" },
-      { ch: 4, name: "Young's Modulus", eq: "Y = (F/A) / (ΔL/L₀)", note: "وحدته Pa = N/m²" },
-      { ch: 4, name: "Bulk Modulus", eq: "B = −ΔP / (ΔV/V₀)", note: "الإشارة السالبة لجعل B موجباً" },
-      { ch: 4, name: "Hooke's Law", eq: "F = kΔx", note: "الاستطالة Δx = L − L₀" },
-      { ch: 5, name: "Hydrostatic Pressure", eq: "P = P₀ + ρgh", note: "P − P₀ هو ضغط القياس (Gauge)" },
-      { ch: 5, name: "Pascal's Press", eq: "F₁/A₁ = F₂/A₂", note: "نسبة تكبير القوة = A₂/A₁" },
-      { ch: 5, name: "Archimedes Buoyancy", eq: "F_B = ρ_fluid · V_sub · g", note: "الجزء المغمور = ρ_obj / ρ_fluid" },
-      { ch: 5, name: "Continuity Equation", eq: "A₁v₁ = A₂v₂", note: "الماسورة الأضيق = سرعة أكبر" },
-      { ch: 5, name: "Bernoulli's Equation", eq: "P + ½ρv² + ρgy = const", note: "سرعة أعلى ⇒ ضغط أقل" },
-      { ch: 6, name: "Newton's 2nd Law", eq: "ΣF = ma", note: "الوزن W = mg والكتلة ثابتة" },
-      { ch: 6, name: "Friction Forces", eq: "fₛ ≤ μₛN | fₖ = μₖN", note: "على مستوى مائل: N = mg cosθ" },
-      { ch: 6, name: "Inclined Plane Slide", eq: "a = g(sinθ − μₖ cosθ)", note: "يبدأ الانزلاق عند tanθ = μₛ" },
-      { ch: 7, name: "Temperature Scales", eq: "K = °C + 273.15 | °F = 1.8°C + 32", note: "الفرق: Δ°F = 1.8 Δ°C و ΔK = Δ°C" },
-      { ch: 7, name: "Thermal Expansion", eq: "ΔL = αL₀ΔT | ΔV = βV₀ΔT", note: "β ≈ 3α للأجسام الصلبة" },
-      { ch: 7, name: "Ideal Gas Law", eq: "PV = nRT", note: "درجة الحرارة T لازم تكون بالكلفن!" },
-      { ch: 7, name: "Specific & Latent Heat", eq: "Q = mcΔT | Q = mL", note: "أثناء تحول الطور T ثابتة" },
-      { ch: 7, name: "Radiation (Stefan)", eq: "P = σ e A T⁴", note: "مضاعفة T(K) تضاعف القدرة 16 مرة!" },
+      {"ch": 1, "name": "Length & Time Conversions", "eq": "1 in = 2.54 cm | 1 m = 3.281 ft", "note": "تحويلات الطول الأساسية من المحاضرة الأولى"},
+      {"ch": 1, "name": "Speed Conversion", "eq": "1 m/s = 3.6 km/h  (÷ 3.6 → m/s)", "note": "من km/h إلى m/s اقسم على 3.6، والعكس اضرب في 3.6"},
+      {"ch": 1, "name": "Area & Volume Conversions", "eq": "1 m² = 10⁴ cm² | 1 m³ = 10⁶ cm³ = 10³ L | 1 cm³ = 10³ mm³", "note": "معامل التحويل يتربّع للمساحة ويتكعّب للحجم"},
+      {"ch": 1, "name": "SI Prefixes (Most Used)", "eq": "G=10⁹, M=10⁶, k=10³, c=10⁻², m=10⁻³, μ=10⁻⁶, n=10⁻⁹", "note": "مهمة جداً في مسائل التحويل"},
+      {"ch": 1, "name": "Velocity & Acceleration Dim.", "eq": "[v] = LT⁻¹ (m/s) | [a] = LT⁻² (m/s²)", "note": "الأبعاد الأساسية: الطول L والزمن T والكتلة M"},
+      {"ch": 1, "name": "Force & Weight Dim.", "eq": "[F] = [ma] = [mv/t] = MLT⁻² (N = kg·m/s²)", "note": "1 N = 10⁵ dyne = 10⁵ g·cm/s²"},
+      {"ch": 1, "name": "Pressure & Stress Dim.", "eq": "[P] = [F/A] = ML⁻¹T⁻² (Pa = N/m²)", "note": "نفس أبعاد الطاقة لكل وحدة حجم"},
+      {"ch": 1, "name": "Work, Energy & Momentum Dim.", "eq": "[W]=[K]=[U]=ML²T⁻² (J) | [p]=[mv]=MLT⁻¹", "note": "K.E. = ½mv² و P.E. = mgh نفس الأبعاد"},
+      {"ch": 1, "name": "Power & Density Dim.", "eq": "[Power]=[W/t]=ML²T⁻³ (W) | [ρ]=[m/V]=ML⁻³", "note": "الوات = جول/ثانية"},
+      {"ch": 1, "name": "Surface Tension Dim.", "eq": "[T] = [F/L] = MT⁻² (N/m)", "note": "قوة لكل طول (ليس مساحة!) — بدون L"},
+      {"ch": 1, "name": "Gravity Constant G Units", "eq": "F = GMm/r² ⇒ [G] = M⁻¹L³T⁻² (N·m²/kg²)", "note": "سؤال متكرر في تحليل الأبعاد"},
+      {"ch": 1, "name": "Dimensional Rule", "eq": "Terms added/subtracted MUST share same dimensions", "note": "تحليل الأبعاد لا يعطي الثوابت العددية مثل 2π أو ½"},
+      {"ch": 2, "name": "Displacement vs Distance", "eq": "Δx = x_f − x_i | d ≥ |Δx|", "note": "يتساويان فقط لو الجسم مشي في خط مستقيم بدون تغيير اتجاه"},
+      {"ch": 2, "name": "Average Speed & Velocity", "eq": "v_avg,speed = d / Δt | v_avg = Δx / Δt", "note": "السرعة المتوسطة كمية متجهة، الانطلاق قياسية"},
+      {"ch": 2, "name": "Instantaneous Velocity", "eq": "v = dx / dt", "note": "ميل المماس لمنحنى x–t؛ يتغير الاتجاه لما v = 0"},
+      {"ch": 2, "name": "Instantaneous Acceleration", "eq": "a = dv / dt = d²x / dt²", "note": "ميل منحنى v–t؛ a ثابتة ⇔ منحنى v–t خط مستقيم"},
+      {"ch": 2, "name": "Kinematics Eq. (1)", "eq": "v_f = v_i + a t", "note": "بدون إزاحة (عندما تكون a ثابتة)"},
+      {"ch": 2, "name": "Kinematics Eq. (2)", "eq": "v_avg = ½ (v_i + v_f) | Δx = ½(v_i + v_f) t", "note": "السرعة المتوسطة عند عجلة منتظمة"},
+      {"ch": 2, "name": "Kinematics Eq. (3)", "eq": "Δx = v_i t + ½ a t²", "note": "بدون السرعة النهائية v_f"},
+      {"ch": 2, "name": "Kinematics Eq. (4)", "eq": "v_f² = v_i² + 2 a Δx", "note": "بدون زمن t — ذهبية في السقوط الحر"},
+      {"ch": 2, "name": "Free Fall Acceleration", "eq": "a = −g = −9.8 m/s² (always downward)", "note": "حتى عند أقصى ارتفاع v=0 لكن a = −g ≠ 0!"},
+      {"ch": 2, "name": "Free Fall Max Height", "eq": "H = v₀² / (2g)", "note": "يتناسب طردياً مع مربع السرعة الابتدائية v₀²"},
+      {"ch": 2, "name": "Time Up & Total Flight Time", "eq": "t_up = v₀ / g | t_total = 2 v₀ / g", "note": "لزمن الصعود والهبوط لنفس المستوى"},
+      {"ch": 2, "name": "v–t Graph Rules", "eq": "Slope = a | Area under curve = Δx", "note": "مساحة المثلث/المستطيل تحت المنحنى = الإزاحة"},
+      {"ch": 3, "name": "Polar → Cartesian", "eq": "x = r cosθ  ,  y = r sinθ", "note": "تحويل الإحداثيات القطبية إلى ديكارتية"},
+      {"ch": 3, "name": "Cartesian → Polar", "eq": "r = √(x² + y²)  ,  θ = tan⁻¹(y / x)", "note": "حدد الربع أولاً: Q2(+180°), Q3(+180°), Q4(+360°)"},
+      {"ch": 3, "name": "Vector Magnitude (2D/3D)", "eq": "|A| = √(Aₓ² + Aᵧ² + A_z²)", "note": "مقدار أي متجه في 2D أو 3D"},
+      {"ch": 3, "name": "Unit Vector", "eq": "Â = A / |A|  |  |î| = |ĵ| = |k̂| = 1", "note": "متجه الوحدة بلا وحدات ومقداره يساوي 1"},
+      {"ch": 3, "name": "Scalar Multiplication", "eq": "B = c A ⇒ |B| = |c| |A|", "note": "إذا كان c سالباً ينعكس اتجاه المتجه 180°"},
+      {"ch": 3, "name": "Vector Addition (Components)", "eq": "C = A + B ⇒ Cₓ=Aₓ+Bₓ , Cᵧ=Aᵧ+Bᵧ , C_z=A_z+B_z", "note": "C = √(Cₓ²+Cᵧ²) والاتجاه θ = tan⁻¹(Cᵧ/Cₓ)"},
+      {"ch": 3, "name": "Vector Subtraction", "eq": "c = b − a ⇔ a + c = b", "note": "اطرح كل مركبة من نظيرتها بنفس الإشارة"},
+      {"ch": 3, "name": "Max & Min Resultant", "eq": "R_max = A + B (θ=0°) | R_min = |A − B| (θ=180°)", "note": "أكبر وأصغر محصلة ممكنة لمتجهين"},
+      {"ch": 3, "name": "Law of Cosines (Resultant)", "eq": "R = √(A² + B² + 2 A B cosθ)", "note": "عندما تكون الزاوية θ بين المتجهين غير قائمة"},
+      {"ch": 4, "name": "Normal Stress & Strain", "eq": "σ = F / A (Pa)  |  ε = Δl / l₀ (unitless)", "note": "الإجهاد وحدته باسكال (N/m²)، والانفعال بلا وحدات"},
+      {"ch": 4, "name": "Young's Modulus (Y)", "eq": "Y = σ / ε = (F l₀) / (A Δl)", "note": "للأجسام الصلبة (الأسلاك والقضبان) فقط؛ وحدته Pa"},
+      {"ch": 4, "name": "Shear Modulus (S)", "eq": "S = (F‖ / A) / (x / h) = (F‖ h) / (A x)", "note": "قوة مماسية F‖ موازية للسطح (ليست عمودية!)"},
+      {"ch": 4, "name": "Bulk Modulus (B)", "eq": "B = −Δp / (ΔV / V₀)", "note": "الإشارة السالبة لجعل B موجباً لأن الضغط يقلل الحجم"},
+      {"ch": 4, "name": "Compressibility (κ)", "eq": "κ = 1 / B  (Pa⁻¹)", "note": "مقلوب معامل الانضغاط الحجمي"},
+      {"ch": 4, "name": "Hooke's Law", "eq": "F = k · Δl  ⇒  F₁/Δl₁ = F₂/Δl₂", "note": "الاستطالة Δl = l − l₀ (تأكد من وحدة k)"},
+      {"ch": 4, "name": "Stress–Strain Key Points", "eq": "Proportional Limit → Elastic Limit → Yield → UTS → Fracture", "note": "بعد حد المرونة يحدث تشوّه دائم (Permanent Set)"},
+      {"ch": 4, "name": "Hysteresis Loop Area", "eq": "Area of loop = Energy dissipated as heat per cycle", "note": "خاصة بالمطاط والمواد المرنة اللزجة"},
+      {"ch": 5, "name": "Density & Specific Gravity", "eq": "ρ = m / V (kg/m³) | SG = ρ / ρ_water", "note": "ρ_water = 1000 kg/m³ = 1 g/cm³"},
+      {"ch": 5, "name": "Pressure Definition", "eq": "P = F / A  |  1 Pa = 1 N/m²", "note": "الضغط كمية قياسية"},
+      {"ch": 5, "name": "Standard Atmospheric Pressure", "eq": "P₀ = 1 atm = 1.013×10⁵ Pa = 760 mmHg = 76 cmHg", "note": "ثابت أساسي في مسائل الضغط"},
+      {"ch": 5, "name": "Hydrostatic Pressure", "eq": "P = P₀ + ρ g h", "note": "الضغط المطلق عند عمق h داخل مائع ساكن"},
+      {"ch": 5, "name": "Gauge Pressure", "eq": "P_gauge = P_abs − P₀ = ρ g h", "note": "فرق الضغط عن الضغط الجوي"},
+      {"ch": 5, "name": "Pascal's Hydraulic Press", "eq": "P₁ = P₂ ⇒ F₁ / A₁ = F₂ / A₂", "note": "معامل التكبير = A₂/A₁ = (r₂/r₁)²"},
+      {"ch": 5, "name": "Archimedes Buoyancy", "eq": "B = ρ_fluid · V_sub · g", "note": "تساوي وزن المائع المزاح (وليس وزن الجسم!)"},
+      {"ch": 5, "name": "Apparent Weight", "eq": "W_app = W_air − B = mg − ρ_fluid V_sub g", "note": "الوزن داخل السائل أقل بمقدار قوة الطفو"},
+      {"ch": 5, "name": "Floating Body Ratio", "eq": "V_sub / V_obj = ρ_obj / ρ_fluid", "note": "للثلج في الماء ≈ 92% مغمور تحت السطح"},
+      {"ch": 5, "name": "Surface Tension", "eq": "T = F / L (N/m)  |  Ring: L = 2 × (πd)", "note": "الحلقة الدائرية لها وجهان (داخلي وخارجي)"},
+      {"ch": 5, "name": "Capillary Rise / Fall", "eq": "h = (2 T cos α) / (ρ g r)", "note": "حول نصف القطر r من mm إلى m (×10⁻³)!"},
+      {"ch": 5, "name": "Volume Flow Rate", "eq": "Q = dV / dt = A v  (m³/s)", "note": "معدل التدفق الحجمي ثابت للمائع غير القابل للانضغاط"},
+      {"ch": 5, "name": "Continuity Equation", "eq": "A₁ v₁ = A₂ v₂  ⇒  r₁² v₁ = r₂² v₂", "note": "الضيق في القطر للنصف يزيد السرعة 4 أضعاف!"},
+      {"ch": 5, "name": "Bernoulli's Equation", "eq": "P₁ + ρgy₁ + ½ρv₁² = P₂ + ρgy₂ + ½ρv₂²", "note": "عند نفس الارتفاع: سرعة أكبر ⇒ ضغط أقل"},
+      {"ch": 5, "name": "Torricelli's Theorem", "eq": "v = √(2 g h)", "note": "سرعة خروج السائل من ثقب على عمق h أسفل السطح"},
+      {"ch": 5, "name": "Storm Wind / Roof Lift", "eq": "ΔP = ½ ρ v²  |  F_lift = ΔP · A", "note": "تطبيق مباشر لبرنولي (حوّل km/h ÷ 3.6 أولاً!)"},
+      {"ch": 6, "name": "Newton's 1st Law (Inertia)", "eq": "ΣF = 0 ⇔ v = constant (or 0)", "note": "حالة الاتزان: القوة المحصلة = صفر"},
+      {"ch": 6, "name": "Newton's 2nd Law", "eq": "ΣF = m a  ⇒  ΣFₓ = maₓ , ΣFᵧ = maᵧ", "note": "الوحدة: 1 N = 1 kg·m/s² = 10⁵ dyne | 1 lb = 4.45 N"},
+      {"ch": 6, "name": "Weight vs Mass", "eq": "F_w = F_g = m g  (g = 9.8 m/s² = 32.2 ft/s²)", "note": "الكتلة m ثابتة في كل مكان، الوزن F_w يتغير بالجاذبية"},
+      {"ch": 6, "name": "Newton's 3rd Law", "eq": "F₁₂ = −F₂₁", "note": "قوتا الفعل ورد الفعل متساويتان ومتضادتان وتؤثران على جسمين مختلفين"},
+      {"ch": 6, "name": "Force Components", "eq": "Fₓ = F cosθ  ,  Fᵧ = F sinθ", "note": "تحليل القوى المائلة على المحاور"},
+      {"ch": 6, "name": "Elevator Scale Reading", "eq": "T = m(g + aᵧ) up | m(g − aᵧ) down | 0 (aᵧ=−g)", "note": "السقوط الحر للمصعد: انعدام الوزن (T=0)"},
+      {"ch": 6, "name": "Atwood's Machine (2 Masses)", "eq": "a = (m₂−m₁)g/(m₁+m₂) | T = 2m₁m₂g/(m₁+m₂)", "note": "لو m₁ = m₂ إذن a = 0 (لا توجد حركة)"},
+      {"ch": 6, "name": "Table + Hanging Mass", "eq": "a = m₂g/(m₁+m₂) | T = m₁m₂g/(m₁+m₂)", "note": "على طاولة ملساء بدون احتكاك"},
+      {"ch": 6, "name": "Static Friction", "eq": "fₛ ≤ μₛ N  |  fₛ,max = μₛ N", "note": "يمنع الحركة ويزيد حسب القوة حتى يصل لقيمته القصوى"},
+      {"ch": 6, "name": "Kinetic Friction", "eq": "fₖ = μₖ N  (μₖ < μₛ always)", "note": "يعمل عكس اتجاه الحركة أثناء الانزلاق"},
+      {"ch": 6, "name": "Inclined Plane Components", "eq": "W‖ = mg sinθ  ,  W⊥ = mg cosθ  ,  N = mg cosθ", "note": "بدون قوى خارجية عمودية إضافية"},
+      {"ch": 6, "name": "Inclined Plane Acceleration", "eq": "a = g (sinθ − μₖ cosθ)  [a = g sinθ if smooth]", "note": "يبدأ الانزلاق عند tanθᶜ = μₛ"},
+      {"ch": 6, "name": "Experimental μₛ & μₖ (Ex. 5.12)", "eq": "μₛ = tan θᶜ  ,  μₖ = tan θ′ᶜ  (θ′ᶜ < θᶜ)", "note": "عند زاوية θ′ᶜ يتحرك الجسم بسرعة ثابتة (a=0)"},
+      {"ch": 7, "name": "Temperature Scales", "eq": "T(K) = T_C + 273.15 | T_F = (9/5)T_C + 32 | T_C = (5/9)(T_F−32)", "note": "في قوانين الغازات والإشعاع T لازم بالكلفن K!"},
+      {"ch": 7, "name": "Temperature Differences (ΔT)", "eq": "ΔT(K) = ΔT(°C) | ΔT(°F) = (9/5) ΔT(°C)", "note": "مفيش +32 ولا +273 في فرق درجات الحرارة ΔT!"},
+      {"ch": 7, "name": "Linear Thermal Expansion", "eq": "ΔL = α L₀ ΔT  |  L_f = L₀ (1 + α ΔT)", "note": "α معامل التمدد الطولي (1/°C)"},
+      {"ch": 7, "name": "Volume Thermal Expansion", "eq": "ΔV = β V₀ ΔT  |  β = 3 α (for solids)", "note": "لا تنسَ ضرب α للصلب × 3 عند حساب تمدد الخزان!"},
+      {"ch": 7, "name": "Moles & Number of Particles", "eq": "n = m / M = N / N_A  (N_A = 6.02×10²³)", "note": "m بالجرام، M الكتلة المولية"},
+      {"ch": 7, "name": "Ideal Gas Law", "eq": "PV = n R T = N k_B T", "note": "R = 8.314 J/mol·K | k_B = 1.38×10⁻²³ J/K | V بـ m³، T بـ K"},
+      {"ch": 7, "name": "STP Molar Volume", "eq": "1 mol at STP = 22.4 L = 22.4 × 10⁻³ m³", "note": "1 L = 10³ cm³ = 10⁻³ m³"},
+      {"ch": 7, "name": "Heat Energy Conversion", "eq": "1 cal = 4.186 J  |  1 J = 0.239 cal | 1 kcal = 1000 cal", "note": "تحويل السعرات الحرارية إلى جول"},
+      {"ch": 7, "name": "Specific Heat (No Phase Change)", "eq": "Q = m c ΔT  |  c_w = 4186 J/kg·°C = 1 cal/g·°C", "note": "c_ice = 2090 | c_steam = 2010 J/kg·°C"},
+      {"ch": 7, "name": "Calorimetry Conservation", "eq": "−Q_lost = +Q_gained ⇒ −m_m c_m ΔT_m = m_w c_w ΔT_w", "note": "النظام معزول حرارياً"},
+      {"ch": 7, "name": "Latent Heat (Phase Change)", "eq": "Q = ± m L  (T = constant!)", "note": "L_f = 3.33×10⁵ J/kg (80 cal/g) | L_v = 2.26×10⁶ J/kg (540 cal/g)"},
+      {"ch": 7, "name": "Heat Conduction Rate", "eq": "P = ΔQ / Δt = k A ΔT / d  (Watts)", "note": "حوّل السمك d من cm إلى m والزمن t لثواني!"},
+      {"ch": 7, "name": "Stefan–Boltzmann Radiation", "eq": "P = e σ A T⁴  (σ = 5.67×10⁻⁸ W/m²·K⁴)", "note": "Blackbody: e=1 | T لازم بـ K! مضاعفة T ترفع P × 16"},
+      {"ch": 7, "name": "1st Law of Thermodynamics", "eq": "ΔU = Q − W  |  dU = δQ − P dV", "note": "Q موجبة = مضافة للنظام، W موجبة = مبذولة بواسطة النظام"},
+      {"ch": 7, "name": "Thermodynamic Work", "eq": "δW = P dV  |  Isobaric: W = P ΔV", "note": "المساحة تحت منحنى P–V"},
+      {"ch": 7, "name": "Isothermal Process (T = const)", "eq": "ΔT=0 , ΔU=0 , Q=W = nRT ln(V_f/V_i)", "note": "كل الحرارة المضافة تتحول إلى شغل"},
+      {"ch": 7, "name": "Isochoric Process (V = const)", "eq": "ΔV=0 , W=0 , ΔU=Q", "note": "مفيش شغل مبذول لأن الحجم ثابت"},
+      {"ch": 7, "name": "Adiabatic Process (Q = 0)", "eq": "Q=0 , ΔT≠0 , ΔU=−W", "note": "نظام معزول حرارياً (لا يوجد تبادل حراري)"},
     ];
     let activeFormulaCh = 0;
     function renderFormulas() {
@@ -1653,7 +1766,7 @@ const LECTURES = DATA.lectures;
     mm.addEventListener("click", (e) => { if (e.target === mm) { mm.classList.add("hidden"); mm.classList.remove("flex"); } });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      ["resources-modal", "formulas-modal", "mistakes-modal", "flash-modal", "vault-modal"].forEach(mid => {
+      ["constants-modal", "resources-modal", "formulas-modal", "mistakes-modal", "flash-modal", "vault-modal"].forEach(mid => {
         const el = document.getElementById(mid);
         if (el && !el.classList.contains("hidden")) {
           el.classList.add("hidden");
@@ -1720,6 +1833,7 @@ const LECTURES = DATA.lectures;
       { target: "#lecture-grid", text: "هنا كل محاضراتك الـ 7 بالشرح والرسومات التوضيحية والمعامل التفاعلية! واللي عليها ★ = 70% من الفاينال. 📚", btn: "فهمت ✓" },
       { target: "#btn-open-resources", text: "زرار «المصادر 📚» بيفتح لك مذكرة الشرح الكاملة وملفات الـ PDF لبنوك الأسئلة لو حابب تذاكر أو تطبعهم مباشرة! 📄✨", btn: "فهمت ✓" },
       { target: "#btn-open-formulas", text: "زرار «قوانين 📐» بيجمع لك ورقة القوانين الكاملة لكل الـ 7 محاضرات في شاشة واحدة منظمة للمراجعة السريعة! ✨", btn: "فهمت ✓" },
+      { target: "#btn-open-constants", text: "وده زرار «الثوابت 🔢» فيه كل الثوابت الفيزيائية والتحويلات اللي موجودة في المنهج كله عشان ترجع لها في ثانية وقت الحل! ✨", btn: "فهمت ✓" },
       { target: "#btn-open-flashcards", text: "زرار «فلاش كاردز» بيفتح لك كروت تقلبها بسرعة عشان تحفظ أهم القوانين والتركات قبل اللجنة! 🧠", btn: "فهمت ✓" },
       { target: "#btn-open-vault", text: "أي سؤال تغلط فيه في أي امتحان بيتحفظ تلقائيًا في «دفتر أخطائي» عشان تراجعه لوحده ليلة الامتحان! 🎯", btn: "فهمت ✓" },
       { target: "#btn-mock-70", text: "وده «محاكي 70%» — يعملك امتحان عشوائي (70% بعد الميد + 30% قبل الميد)، وتقدر تختار «بدون مؤقت» للتدريب الهادي وجواه تلميحات 💡! ⏱️✍️", btn: "فهمت ✓" },
