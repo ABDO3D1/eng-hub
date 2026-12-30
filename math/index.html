@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematics 1 — Interactive Academy | عم جاوس</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1324;
+    --surface: #111c33;
+    --surface2: #16233d;
+    --border: rgba(148,163,184,0.18);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #10b981;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Cairo', system-ui, sans-serif;
+    background: radial-gradient(circle at top right, #13223e 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    margin: 0;
+  }
+  .ltr { direction: ltr; unicode-bidi: embed; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .card {
+    background: rgba(17,28,51,0.92);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(2,6,23,0.32);
+  }
+  .nav-btn {
+    padding: 0.42rem 0.72rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: rgba(56,189,248,0.12); color: #fff; }
+  .nav-btn.active { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #fff; font-weight: 700; padding: 0.5rem 1rem; border-radius: 11px;
+    transition: transform .12s, opacity .12s;
+  }
+  .btn-primary:hover { opacity: .94; transform: translateY(-1px); }
+  .btn-soft {
+    background: rgba(30,41,59,0.85); border: 1px solid var(--border);
+    color: #e2e8f0; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 10px;
+    transition: all .15s;
+  }
+  .btn-soft:hover { border-color: rgba(56,189,248,0.45); color: #fff; }
+  .btn-soft.active { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #7dd3fc; }
+  /* Math typography in chapters */
+  .eq-box {
+    margin: 0.9rem 0; padding: 0.85rem 1rem; border-radius: 12px;
+    background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.28);
+  }
+  .eq-lbl { font-size: 0.78rem; color: #7dd3fc; margin-bottom: 0.35rem; font-weight: 700; }
+  .eq { direction: ltr; text-align: center; font-family: 'JetBrains Mono', serif; font-size: 0.98rem; color: #f8fafc; overflow-x: auto; padding: 0.2rem 0; }
+  .math { direction: ltr; unicode-bidi: embed; font-family: 'JetBrains Mono', serif; color: #bae6fd; font-weight: 600; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.88em; line-height: 1.15; }
+  .frac > span:first-child { border-bottom: 1.5px solid #e2e8f0; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+  .tbl { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.88rem; }
+  .tbl th { background: rgba(30,41,59,0.9); color: #7dd3fc; padding: 0.55rem 0.7rem; text-align: right; border: 1px solid var(--border); }
+  .tbl td { padding: 0.52rem 0.7rem; border: 1px solid var(--border); color: #e2e8f0; }
+  .trap { margin: 0.8rem 0; padding: 0.75rem 0.95rem; border-radius: 12px; background: rgba(245,158,11,0.10); border-right: 4px solid #f59e0b; font-size: 0.9rem; color: #fde68a; line-height: 1.65; }
+  .verify { margin: 0.8rem 0; padding: 0.75rem 0.95rem; border-radius: 12px; background: rgba(16,185,129,0.10); border-right: 4px solid #10b981; font-size: 0.9rem; color: #a7f3d0; line-height: 1.65; }
+  .ex-box { margin: 0.85rem 0; padding: 0.85rem 1rem; border-radius: 12px; background: rgba(30,41,59,0.55); border: 1px solid var(--border); font-size: 0.92rem; line-height: 1.75; }
+  .study-prose h4 { font-size: 1.02rem; font-weight: 700; color: #7dd3fc; margin: 1rem 0 0.45rem; }
+  .study-prose p { margin: 0.5rem 0; line-height: 1.8; color: #e2e8f0; }
+  .study-prose ul, .study-prose ol { margin: 0.45rem 0 0.7rem; padding-right: 1.35rem; line-height: 1.75; }
+  /* Interactive labs */
+  .lab-tab { padding: 0.4rem 0.8rem; border-radius: 10px; font-size: 0.83rem; font-weight: 700; border: 1px solid var(--border); color: #cbd5e1; background: rgba(15,23,42,0.65); }
+  .lab-tab.active { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #7dd3fc; }
+  .match-btn { width: 100%; text-align: center; padding: 0.65rem 0.8rem; border-radius: 11px; border: 1px solid var(--border); background: rgba(15,23,42,0.7); color: #e2e8f0; font-size: 0.88rem; transition: all .15s; }
+  .match-btn:hover { border-color: #38bdf8; }
+  .match-btn.selected { background: rgba(56,189,248,0.22); border-color: #38bdf8; color: #fff; }
+  .match-btn.done { background: rgba(16,185,129,0.18); border-color: #10b981; color: #6ee7b7; cursor: default; }
+  .match-btn.wrong { background: rgba(244,63,94,0.2); border-color: #f43f5e; }
+  .order-slot { min-height: 76px; padding: 0.6rem; border-radius: 12px; border: 1.5px dashed rgba(148,163,184,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #64748b; background: rgba(15,23,42,0.45); }
+  .order-slot.filled { border-style: solid; border-color: #38bdf8; background: rgba(56,189,248,0.12); color: #e2e8f0; cursor: pointer; }
+  .order-card { padding: 0.65rem; border-radius: 12px; border: 1px solid var(--border); background: rgba(30,41,59,0.85); color: #e2e8f0; text-align: center; transition: all .15s; }
+  .order-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+  /* Flashcard */
+  .fc-box { perspective: 1000px; cursor: pointer; }
+  .fc-inner { position: relative; min-height: 210px; transition: transform 0.5s; transform-style: preserve-3d; }
+  .fc-box.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-face { position: absolute; inset: 0; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; border-radius: 16px; border: 1px solid rgba(56,189,248,0.35); background: rgba(15,23,42,0.92); }
+  .fc-back { transform: rotateY(180deg); background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.45); }
+  /* Mascot spotlight tour */
+  #gauss-fab { position: fixed; bottom: 76px; left: 18px; z-index: 45; width: 58px; height: 58px; border-radius: 999px; box-shadow: 0 10px 26px rgba(2,6,23,0.6); transition: transform .18s; }
+  @media (min-width: 768px) { #gauss-fab { bottom: 20px; left: 22px; } }
+  #gauss-fab:hover { transform: scale(1.07); }
+  #tour-spot { position: fixed; z-index: 60; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(2,6,23,0.72), 0 0 0 3px #38bdf8; pointer-events: none; transition: all .25s ease; }
+  #tour-pop { position: fixed; z-index: 65; width: min(340px, calc(100vw - 24px)); background: #0f172a; border: 1.5px solid #38bdf8; border-radius: 16px; padding: 1rem; box-shadow: 0 18px 40px rgba(0,0,0,0.6); }
+  /* Mobile bottom nav */
+  #mob-nav { position: fixed; bottom: 0; inset-x: 0; z-index: 40; background: rgba(11,19,36,0.96); border-top: 1px solid var(--border); backdrop-filter: blur(10px); }
+  body { padding-bottom: 72px; }
+  @media (min-width: 768px) { body { padding-bottom: 24px; } }
+</style>
+</head>
+<body>
+
+<!-- SLIM 1-ROW HEADER -->
+<header id="top-hdr" class="sticky top-0 z-40 border-b backdrop-blur-md" style="background: rgba(11,19,36,0.92); border-color: var(--border);">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button onclick="showView('home')" class="flex items-center gap-2 min-w-0 text-right">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-lg bg-sky-500/20 border border-sky-400/30">📐</span>
+        <div class="truncate">
+          <div class="font-extrabold text-sm sm:text-base leading-tight text-slate-100 truncate">Mathematics 1</div>
+          <div class="text-[11px] text-sky-300 leading-none">أكاديمية عم جاوس</div>
+        </div>
+      </button>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+      <button class="nav-btn active" data-view="home">الرئيسية</button>
+      <button class="nav-btn" data-view="study">الشرح (7)</button>
+      <button class="nav-btn" data-view="exam">بنك الأسئلة (70)</button>
+      <button class="nav-btn" data-view="interactive">تفاعلي 🎯</button>
+      <div class="relative">
+        <button id="btn-more" class="nav-btn flex items-center gap-1">المزيد ▾</button>
+        <div id="more-menu" class="hidden absolute left-0 mt-1.5 w-48 card p-1.5 space-y-0.5 z-50">
+          <button class="w-full text-right nav-btn" data-view="formulas">جدول القوانين</button>
+          <button class="w-full text-right nav-btn" data-view="night">مراجعة ليلة الامتحان</button>
+          <button class="w-full text-right nav-btn" data-view="flashcards">فلاش كاردز (35)</button>
+          <button class="w-full text-right nav-btn" data-view="glossary">المصطلحات (28)</button>
+          <button id="btn-open-sources" class="w-full text-right nav-btn text-sky-300">المصادر والملفات 📄</button>
+          <a href="../" class="block w-full text-right nav-btn text-amber-300">العودة للبوابة الرئيسية 🏠</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="../" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-amber-400/35 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20">البوابة 🏠</a>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-3 sm:px-5 py-5">
+
+  <!-- ==================== VIEW: HOME ==================== -->
+  <section id="view-home" class="space-y-5">
+    <div id="hero-card" class="card p-5 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-5" style="background: linear-gradient(135deg, rgba(17,28,51,0.96), rgba(14,42,71,0.88));">
+      <div class="space-y-3 text-center md:text-right flex-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 border border-sky-400/30 text-sky-300">
+          7 شباتر كاملة • 70 سؤالاً • مراجعة وتصحيحات رياضية دقيقة
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-snug">Mathematics 1 — Interactive Academy</h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+          منصّتك الكاملة لمادة الرياضيات 1 — شرح عربي مبسّط مع المصطلحات الإنجليزية، وتنبيهات على أشهر فخاخ وتصحيحات المحاضرات، ومختبرات تفاعلية بقيادة <b>عم جاوس 📐</b>.
+        </p>
+        <div class="flex flex-wrap gap-2.5 justify-center md:justify-start pt-1">
+          <button onclick="showView('study')" class="btn-primary">ابدأ الشرح الآن</button>
+          <button onclick="showView('exam')" class="btn-soft">امتحان الـ 70 سؤالاً</button>
+          <button onclick="startTour()" class="btn-soft">جولة مع عم جاوس 📐</button>
+        </div>
+      </div>
+      <div class="w-28 h-28 sm:w-32 sm:h-32 shrink-0"><svg viewBox="0 0 110 110" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="عم جاوس">
+  <defs>
+    <linearGradient id="gBghero" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="gCoathero" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e40af"/></linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="52" fill="url(#gBghero)" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Coat & collar -->
+  <path d="M22 98 C24 76, 86 76, 88 98 Z" fill="url(#gCoathero)"/>
+  <polygon points="46,78 55,94 64,78" fill="#f8fafc"/>
+  <polygon points="55,80 51,95 55,100 59,95" fill="#f59e0b"/>
+  <!-- Head -->
+  <ellipse cx="55" cy="52" rx="24" ry="25" fill="#f5d0b5"/>
+  <!-- Hair (silver professor style) -->
+  <path d="M31 46 C28 24, 82 24, 79 46 C77 35, 65 30, 55 30 C45 30, 33 35, 31 46 Z" fill="#cbd5e1"/>
+  <circle cx="31" cy="50" r="6" fill="#cbd5e1"/>
+  <circle cx="79" cy="50" r="6" fill="#cbd5e1"/>
+  <!-- Round brass glasses -->
+  <circle cx="45" cy="50" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#f59e0b" stroke-width="2.2"/>
+  <circle cx="65" cy="50" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#f59e0b" stroke-width="2.2"/>
+  <line x1="53.5" y1="50" x2="56.5" y2="50" stroke="#f59e0b" stroke-width="2.2"/>
+  <!-- Eyes -->
+  <circle cx="45" cy="50" r="2.6" fill="#0f172a"/>
+  <circle cx="65" cy="50" r="2.6" fill="#0f172a"/>
+  <circle cx="46" cy="49" r="0.9" fill="#ffffff"/>
+  <circle cx="66" cy="49" r="0.9" fill="#ffffff"/>
+  <!-- Mustache & smile -->
+  <path d="M44 62 Q50 58 55 61 Q60 58 66 62 Q61 65 55 63 Q49 65 44 62 Z" fill="#94a3b8"/>
+  <path d="M48 67 Q55 72 62 67" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  <!-- Set square / triangle ruler badge -->
+  <polygon points="82,28 100,48 82,48" fill="#fbbf24" stroke="#92400e" stroke-width="1.4"/>
+  <polygon points="86,36 93,44 86,44" fill="#1e3a5f"/>
+  <text x="16" y="34" font-size="13" font-weight="bold" fill="#7dd3fc" font-family="serif">Σ</text>
+</svg></div>
+    </div>
+
+    <!-- Resume Card -->
+    <div id="resume-card" class="hidden card p-4 flex flex-wrap items-center justify-between gap-3 border-sky-400/35">
+      <div>
+        <div class="text-xs text-sky-300 font-bold">كمّل من حيث وقفت</div>
+        <div id="resume-text" class="text-sm font-bold text-slate-100"></div>
+      </div>
+      <button id="btn-resume" class="btn-primary text-sm">كمّل</button>
+    </div>
+
+    <!-- Quick Tools Strip -->
+    <div id="home-quick-tools" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <button onclick="showView('interactive')" class="card p-3.5 text-right hover:border-sky-400/50 transition">
+        <div class="text-xl mb-1">🎯</div>
+        <div class="font-bold text-sm text-slate-100">معمل تفاعلي</div>
+        <div class="text-xs text-slate-400">دائرة قطبية + جذور + تقارب</div>
+      </button>
+      <button onclick="showView('formulas')" class="card p-3.5 text-right hover:border-sky-400/50 transition">
+        <div class="text-xl mb-1">📋</div>
+        <div class="font-bold text-sm text-slate-100">جدول القوانين</div>
+        <div class="text-xs text-slate-400">18 قانوناً مع شروطها</div>
+      </button>
+      <button onclick="showView('night')" class="card p-3.5 text-right hover:border-sky-400/50 transition">
+        <div class="text-xl mb-1">🌙</div>
+        <div class="font-bold text-sm text-slate-100">ليلة الامتحان</div>
+        <div class="text-xs text-slate-400">فخاخ + تصحيحات المحاضرات</div>
+      </button>
+      <button onclick="showView('flashcards')" class="card p-3.5 text-right hover:border-sky-400/50 transition">
+        <div class="text-xl mb-1">🃏</div>
+        <div class="font-bold text-sm text-slate-100">فلاش كاردز</div>
+        <div class="text-xs text-slate-400">35 بطاقة مراجعة سريعة</div>
+      </button>
+    </div>
+
+    <!-- Chapters Grid -->
+    <div id="home-chapters-wrap" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-100">خريطة المنهج (7 شباتر)</h2>
+        <span id="home-prog-lbl" class="text-xs text-sky-300 font-bold">0% مكتمل</span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="home-prog-bar" class="h-full bg-sky-400 transition-all" style="width:0%"></div></div>
+      <div id="home-ch-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: STUDY ==================== -->
+  <section id="view-study" class="hidden space-y-4">
+    <div class="card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5" id="study-ch-pills"></div>
+      <button onclick="markPageRead()" id="btn-mark-read" class="btn-soft text-xs">✓ تمّت المذاكرة</button>
+    </div>
+    <div class="card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
+        <div>
+          <div id="study-ch-tag" class="text-xs font-bold text-sky-300"></div>
+          <h2 id="study-page-title" class="text-xl font-extrabold text-white"></h2>
+        </div>
+        <div id="study-page-counter" class="text-xs text-slate-400 font-bold"></div>
+      </div>
+      <div id="study-content" class="study-prose"></div>
+      <div class="flex items-center justify-between pt-3 border-t border-slate-700/70">
+        <button id="btn-prev-page" class="btn-soft text-sm">→ السابق</button>
+        <div id="study-dots" class="flex gap-1.5"></div>
+        <button id="btn-next-page" class="btn-primary text-sm">التالي ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: EXAM ==================== -->
+  <section id="view-exam" class="hidden space-y-4">
+    <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="exam-ch-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200">
+          <option value="all">كل الشباتر (70 سؤالاً)</option>
+          <option value="1">CH 1: Binomial Theory (10)</option>
+          <option value="2">CH 2: Partial Fractions (10)</option>
+          <option value="3">CH 3: Sum of Series (10)</option>
+          <option value="4">CH 4: Convergence Tests (10)</option>
+          <option value="5">CH 5: Linear Systems & Gauss (10)</option>
+          <option value="6">CH 6: Straight Line & Triangle (10)</option>
+          <option value="7">CH 7: Circle (Cart & Polar) (10)</option>
+        </select>
+        <label class="text-xs text-slate-300 flex items-center gap-1.5 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">
+          <input type="checkbox" id="exam-real-mode" checked class="accent-sky-400">
+          وضع الامتحان الحقيقي (التصحيح بعد التسليم)
+        </label>
+        <button id="btn-exam-start" class="btn-primary text-xs">بدء / خلط الأسئلة</button>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <div class="ltr font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300" id="exam-timer">90:00</div>
+        <button id="btn-toggle-nav" class="btn-soft text-xs">شبكة الأسئلة</button>
+      </div>
+    </div>
+
+    <div id="exam-nav-panel" class="hidden card p-3 space-y-2">
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span id="exam-progress-lbl">تم حل 0 من 70</span>
+        <button id="btn-first-unanswered" class="text-sky-300 font-bold hover:underline">أول سؤال متروك ←</button>
+      </div>
+      <div id="exam-nav-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5"></div>
+    </div>
+
+    <div id="exam-result-banner" class="hidden card p-4 border-emerald-400/40 bg-emerald-500/10"></div>
+
+    <div class="card p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span id="q-meta" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30"></span>
+        <span id="q-num-lbl" class="text-xs text-slate-400 font-bold"></span>
+      </div>
+      <div id="q-text" class="ltr text-left text-base sm:text-lg font-semibold text-white leading-relaxed"></div>
+      <div id="q-opts" class="space-y-2.5"></div>
+      <div id="q-explain" class="hidden p-3.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm leading-relaxed space-y-1.5"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-700/70">
+        <button id="btn-q-prev" class="btn-soft text-sm">→ السابق</button>
+        <div class="flex gap-2">
+          <button id="btn-q-submit" class="btn-primary text-sm">تسليم وتصحيح الامتحان ✓</button>
+        </div>
+        <button id="btn-q-next" class="btn-soft text-sm">التالي ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: INTERACTIVE ==================== -->
+  
+<section id="view-interactive" class="hidden space-y-5">
+  <div class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-bold text-slate-100">المعمل التفاعلي للرياضيات 🎯</h2>
+      <p class="text-sm text-slate-400">جرّب الدائرة القطبية، وتقريب الجذور بذات الحدين، وتدرّب على اختبارات التقارب والتوصيل والترتيب.</p>
+    </div>
+    <div class="flex flex-wrap gap-2" id="lab-tabs">
+      <button class="lab-tab active" data-lab="polar">⭕ الدائرة القطبية</button>
+      <button class="lab-tab" data-lab="binom">📐 تقريب الجذور</button>
+      <button class="lab-tab" data-lab="series">∞ اختبارات التقارب</button>
+      <button class="lab-tab" data-lab="match">🔗 توصيل القوانين</button>
+      <button class="lab-tab" data-lab="order">🪜 رتّب الخطوات</button>
+    </div>
+  </div>
+
+  <!-- LAB 1: Polar Circle Explorer -->
+  <div id="lab-polar" class="lab-pane grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="card p-4 lg:col-span-7 flex flex-col items-center">
+      <svg id="polar-svg" viewBox="-260 -260 520 520" class="w-full max-w-[440px] rounded-xl border border-slate-700/70" style="background:#f8fafc;"></svg>
+      <div class="mt-3 flex flex-wrap gap-2 justify-center">
+        <button class="btn-soft text-xs" onclick="setPolarPreset(6, 60, 5.196)">(6, π/3) تماس المحور القطبي</button>
+        <button class="btn-soft text-xs" onclick="setPolarPreset(4, 60, 3)">Q7: (4, 60°), a=3</button>
+        <button class="btn-soft text-xs" onclick="setPolarPreset(4, 45, 4)">تمر بالقطب (a = ρ)</button>
+      </div>
+    </div>
+    <div class="card p-4 lg:col-span-5 space-y-4">
+      <h3 class="font-bold text-slate-100 text-lg">تحكّم في المركز ونصف القطر</h3>
+      <div class="space-y-3">
+        <label class="block text-sm">
+          <div class="flex justify-between mb-1"><span class="text-slate-300">المسافة من القطب (ρ)</span><span id="pol-rho-val" class="ltr font-bold text-sky-300">6.0</span></div>
+          <input id="pol-rho" type="range" min="0" max="8" step="0.5" value="6" class="w-full accent-sky-400">
+        </label>
+        <label class="block text-sm">
+          <div class="flex justify-between mb-1"><span class="text-slate-300">زاوية المركز (α°)</span><span id="pol-alp-val" class="ltr font-bold text-sky-300">60°</span></div>
+          <input id="pol-alp" type="range" min="0" max="360" step="5" value="60" class="w-full accent-sky-400">
+        </label>
+        <label class="block text-sm">
+          <div class="flex justify-between mb-1"><span class="text-slate-300">نصف القطر (a)</span><span id="pol-a-val" class="ltr font-bold text-emerald-300">5.2</span></div>
+          <input id="pol-a" type="range" min="0.5" max="8" step="0.1" value="5.2" class="w-full accent-emerald-400">
+        </label>
+      </div>
+      <div class="p-3 rounded-xl border border-slate-700 bg-slate-900/60 space-y-2 text-sm">
+        <div class="text-xs text-slate-400">المعادلة القطبية</div>
+        <div id="pol-eq" class="ltr font-mono text-sky-200 text-sm font-semibold"></div>
+        <div id="pol-status" class="pt-1 text-xs leading-relaxed"></div>
+      </div>
+      <div class="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200 leading-relaxed">
+        <b>تذكير من عم جاوس:</b> الدائرة بتمر بالقطب لو <b>a = ρ</b>، وبتمس المحور القطبي (θ = 0) لو <b>a = |ρ sin α|</b>.
+        في مسألة المحاضرة (6, π/3) المسافة العمودية للمحور هي <b>3√3 ≈ 5.196</b> مش 6!
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 2: Binomial Root Approximator -->
+  <div id="lab-binom" class="lab-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="card p-4 lg:col-span-5 space-y-3">
+      <h3 class="font-bold text-slate-100 text-lg">اختَر جذراً من المنهج</h3>
+      <div class="grid grid-cols-2 gap-2" id="bin-presets">
+        <button class="btn-soft active" data-bin="cbrt29">∛29 (Ex 5)</button>
+        <button class="btn-soft" data-bin="root7_100">⁷√100 (Ex 6)</button>
+        <button class="btn-soft" data-bin="sqrt40">√40 (Ex 7)</button>
+        <button class="btn-soft" data-bin="sqrt26">√26 (Q1)</button>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700 space-y-2 text-sm" id="bin-details"></div>
+      <label class="block text-sm pt-1">
+        <div class="flex justify-between mb-1"><span class="text-slate-300">عدد الحدود في المفكوك</span><span id="bin-terms-val" class="font-bold text-sky-300">3 حدود</span></div>
+        <input id="bin-terms" type="range" min="1" max="4" step="1" value="3" class="w-full accent-sky-400">
+      </label>
+    </div>
+    <div class="card p-4 lg:col-span-7 space-y-3">
+      <h3 class="font-bold text-slate-100 text-lg">تقارب القيمة التقريبية مع القيمة الدقيقة</h3>
+      <div id="bin-bars" class="space-y-3 pt-1"></div>
+      <div id="bin-err" class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm text-emerald-200"></div>
+    </div>
+  </div>
+
+  <!-- LAB 3: Series Convergence Trainer -->
+  <div id="lab-series" class="lab-pane hidden card p-4 sm:p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="font-bold text-slate-100 text-lg">درّب نفسك: اختَر أنسب اختبار وحكم التقارب</h3>
+        <p class="text-xs text-slate-400">التصحيح يظهر فقط بعد ما تضغط «تحقّق من الإجابات».</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-check-series" class="btn-primary text-sm">تحقّق من الإجابات</button>
+        <button id="btn-reset-series" class="btn-soft text-sm">إعادة ضبط</button>
+      </div>
+    </div>
+    <div id="series-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    <div id="series-score" class="hidden p-3 rounded-xl text-sm font-bold"></div>
+  </div>
+
+  <!-- LAB 4: Match Formula <-> Concept -->
+  <div id="lab-match" class="lab-pane hidden card p-4 sm:p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="font-bold text-slate-100 text-lg">توصيل: اضغط قانوناً من اليمين ثم معناه من اليسار</h3>
+        <p class="text-xs text-slate-400" id="match-status">تم توصيل 0 من 6 أزواج</p>
+      </div>
+      <button id="btn-reset-match" class="btn-soft text-sm">إعادة خلط</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div id="match-left" class="space-y-2"></div>
+      <div id="match-right" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- LAB 5: Order the Steps -->
+  <div id="lab-order" class="lab-pane hidden card p-4 sm:p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="font-bold text-slate-100 text-lg">رتّب خطوات الحل (بالضغط أو السحب)</h3>
+        <p class="text-xs text-slate-400">اضغط على البطاقة لوضعها في الخانة التالية، أو اضغط على الخانة لإرجاعها.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <select id="order-set" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200">
+          <option value="binom">إثبات متسلسلة ذات الحدين</option>
+          <option value="pf">خطوات الكسور الجزئية</option>
+          <option value="gauss">خطوات حل جاوس</option>
+        </select>
+        <label class="text-xs text-slate-300 flex items-center gap-1.5 cursor-pointer bg-slate-800/70 px-2.5 py-1.5 rounded-lg border border-slate-700">
+          <input type="checkbox" id="order-hide-labels" class="accent-sky-400">
+          إخفاء الأسماء
+        </label>
+        <button id="btn-check-order" class="btn-primary text-sm">تحقّق</button>
+        <button id="btn-reset-order" class="btn-soft text-sm">إعادة</button>
+      </div>
+    </div>
+    <div>
+      <div class="text-xs text-slate-400 mb-2">الترتيب الصحيح (من اليمين لليسار):</div>
+      <div id="order-slots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+    </div>
+    <div>
+      <div class="text-xs text-slate-400 mb-2">البطاقات المتاحة:</div>
+      <div id="order-pool" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+    </div>
+    <div id="order-feedback" class="hidden p-3 rounded-xl text-sm font-bold"></div>
+  </div>
+</section>
+
+
+  <!-- ==================== VIEW: FORMULAS ==================== -->
+  <section id="view-formulas" class="hidden card p-5 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-xl font-bold text-white">Essential Revision — Must Know (18 Formulas)</h2>
+        <p class="text-xs text-slate-400">كل القوانين الأساسية من الفصل الثامن مع شروط الاستخدام.</p>
+      </div>
+      <input id="formula-search" type="text" placeholder="ابحث عن قانون أو شابتر..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 w-56">
+    </div>
+    <div class="overflow-x-auto">
+      <table class="tbl">
+        <thead><tr><th>CH</th><th>Formula Name</th><th class="ltr text-left">Expression</th><th>Condition / Rule</th></tr></thead>
+        <tbody id="formulas-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: NIGHT REVISION ==================== -->
+  <section id="view-night" class="hidden space-y-4">
+    <div class="card p-5">
+      <h2 class="text-xl font-bold text-white">مراجعة ليلة الامتحان والتصحيحات الحرجة 🌙</h2>
+      <p class="text-sm text-slate-400">أخطر 7 فخاخ في المنهج مع أهم التحققات والتصحيحات الرياضية لتفادي أخطاء الامتحان.</p>
+    </div>
+    <div id="night-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+  </section>
+
+  <!-- ==================== VIEW: FLASHCARDS ==================== -->
+  <section id="view-flashcards" class="hidden space-y-4">
+    <div class="card p-4 flex flex-wrap items-center justify-between gap-2">
+      <select id="fc-ch" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200">
+        <option value="all">كل البطاقات (35)</option>
+        <option value="1">CH 1 (5)</option><option value="2">CH 2 (5)</option><option value="3">CH 3 (5)</option>
+        <option value="4">CH 4 (5)</option><option value="5">CH 5 (5)</option><option value="6">CH 6 (5)</option><option value="7">CH 7 (5)</option>
+      </select>
+      <div class="text-xs font-bold text-sky-300" id="fc-count">1 / 35</div>
+    </div>
+    <div class="max-w-xl mx-auto">
+      <div class="fc-box" id="fc-box" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-face">
+            <span class="text-xs font-bold text-sky-300 mb-3" id="fc-tag"></span>
+            <div class="ltr text-lg font-bold text-white" id="fc-q"></div>
+            <span class="text-xs text-slate-400 mt-4">اضغط لقلب البطاقة ↻</span>
+          </div>
+          <div class="fc-face fc-back">
+            <span class="text-xs font-bold text-emerald-300 mb-3">الإجابة</span>
+            <div class="ltr text-lg font-bold text-emerald-100" id="fc-a"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-between mt-4">
+        <button id="fc-prev" class="btn-soft text-sm">→ السابقة</button>
+        <button id="fc-flip" class="btn-primary text-sm">اقلب البطاقة</button>
+        <button id="fc-next" class="btn-soft text-sm">التالية ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: GLOSSARY ==================== -->
+  <section id="view-glossary" class="hidden card p-5 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-xl font-bold text-white">قاموس المصطلحات ثنائي اللغة (28 مصطلحاً)</h2>
+      <input id="gloss-search" type="text" placeholder="ابحث بالعربي أو الإنجليزي..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 w-56">
+    </div>
+    <div id="gloss-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+  </section>
+</main>
+
+<!-- SOURCES MODAL -->
+<div id="sources-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(2,6,23,0.75); backdrop-filter: blur(4px);">
+  <div class="card p-5 max-w-md w-full space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-lg text-white">المصادر وملفات PDF</h3>
+      <button id="btn-close-sources" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+    </div>
+    <p class="text-xs text-slate-400">ملف المرجع الكامل للمادة متاح للفتح أو التحميل مباشرة:</p>
+    <div class="space-y-2">
+      <a href="./Mathematics_1_Study_Book.pdf" target="_blank" class="flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-900/70 hover:border-sky-400">
+        <div>
+          <div class="font-bold text-sm text-sky-200">Mathematics 1 Study Book (PDF)</div>
+          <div class="text-xs text-slate-400">المرجع الكامل — 47 صفحة</div>
+        </div>
+        <span class="text-xs text-sky-300 font-bold">فتح ↗</span>
+      </a>
+      <a href="../" class="flex items-center justify-between p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:border-amber-400">
+        <div class="font-bold text-sm text-amber-200">العودة إلى بوابة الهندسة الرئيسية</div>
+        <span class="text-xs text-amber-300 font-bold">🏠</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav id="mob-nav" class="md:hidden grid grid-cols-5 h-16">
+  <button class="flex flex-col items-center justify-center text-[11px] font-bold text-slate-300" data-view="home"><span>🏠</span><span>الرئيسية</span></button>
+  <button class="flex flex-col items-center justify-center text-[11px] font-bold text-slate-300" data-view="study"><span>📘</span><span>الشرح</span></button>
+  <button class="flex flex-col items-center justify-center text-[11px] font-bold text-slate-300" data-view="exam"><span>📝</span><span>الأسئلة</span></button>
+  <button class="flex flex-col items-center justify-center text-[11px] font-bold text-slate-300" data-view="interactive"><span>🎯</span><span>تفاعلي</span></button>
+  <button class="flex flex-col items-center justify-center text-[11px] font-bold text-slate-300" data-view="night"><span>🌙</span><span>المراجعة</span></button>
+</nav>
+
+<!-- MASCOT FAB (عم جاوس) -->
+<button id="gauss-fab" title="جولة مع عم جاوس 📐" onclick="startTour()"><svg viewBox="0 0 110 110" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="عم جاوس">
+  <defs>
+    <linearGradient id="gBgfab" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="gCoatfab" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e40af"/></linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="52" fill="url(#gBgfab)" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Coat & collar -->
+  <path d="M22 98 C24 76, 86 76, 88 98 Z" fill="url(#gCoatfab)"/>
+  <polygon points="46,78 55,94 64,78" fill="#f8fafc"/>
+  <polygon points="55,80 51,95 55,100 59,95" fill="#f59e0b"/>
+  <!-- Head -->
+  <ellipse cx="55" cy="52" rx="24" ry="25" fill="#f5d0b5"/>
+  <!-- Hair (silver professor style) -->
+  <path d="M31 46 C28 24, 82 24, 79 46 C77 35, 65 30, 55 30 C45 30, 33 35, 31 46 Z" fill="#cbd5e1"/>
+  <circle cx="31" cy="50" r="6" fill="#cbd5e1"/>
+  <circle cx="79" cy="50" r="6" fill="#cbd5e1"/>
+  <!-- Round brass glasses -->
+  <circle cx="45" cy="50" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#f59e0b" stroke-width="2.2"/>
+  <circle cx="65" cy="50" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#f59e0b" stroke-width="2.2"/>
+  <line x1="53.5" y1="50" x2="56.5" y2="50" stroke="#f59e0b" stroke-width="2.2"/>
+  <!-- Eyes -->
+  <circle cx="45" cy="50" r="2.6" fill="#0f172a"/>
+  <circle cx="65" cy="50" r="2.6" fill="#0f172a"/>
+  <circle cx="46" cy="49" r="0.9" fill="#ffffff"/>
+  <circle cx="66" cy="49" r="0.9" fill="#ffffff"/>
+  <!-- Mustache & smile -->
+  <path d="M44 62 Q50 58 55 61 Q60 58 66 62 Q61 65 55 63 Q49 65 44 62 Z" fill="#94a3b8"/>
+  <path d="M48 67 Q55 72 62 67" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  <!-- Set square / triangle ruler badge -->
+  <polygon points="82,28 100,48 82,48" fill="#fbbf24" stroke="#92400e" stroke-width="1.4"/>
+  <polygon points="86,36 93,44 86,44" fill="#1e3a5f"/>
+  <text x="16" y="34" font-size="13" font-weight="bold" fill="#7dd3fc" font-family="serif">Σ</text>
+</svg></button>
+
+<!-- TOUR OVERLAY -->
+<div id="tour-spot" class="hidden"></div>
+<div id="tour-pop" class="hidden">
+  <div class="flex items-center gap-2.5 mb-2">
+    <div class="w-11 h-11 shrink-0"><svg viewBox="0 0 110 110" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="عم جاوس">
+  <defs>
+    <linearGradient id="gBgtour" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="gCoattour" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e40af"/></linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="52" fill="url(#gBgtour)" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Coat & collar -->
+  <path d="M22 98 C24 76, 86 76, 88 98 Z" fill="url(#gCoattour)"/>
+  <polygon points="46,78 55,94 64,78" fill="#f8fafc"/>
+  <polygon points="55,80 51,95 55,100 59,95" fill="#f59e0b"/>
+  <!-- Head -->
+  <ellipse cx="55" cy="52" rx="24" ry="25" fill="#f5d0b5"/>
+  <!-- Hair (silver professor style) -->
+  <path d="M31 46 C28 24, 82 24, 79 46 C77 35, 65 30, 55 30 C45 30, 33 35, 31 46 Z" fill="#cbd5e1"/>
+  <circle cx="31" cy="50" r="6" fill="#cbd5e1"/>
+  <circle cx="79" cy="50" r="6" fill="#cbd5e1"/>
+  <!-- Round brass glasses -->
+  <circle cx="45" cy="50" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#f59e0b" stroke-width="2.2"/>
+  <circle cx="65" cy="50" r="8.5" fill="rgba(255,255,255,0.28)" stroke="#f59e0b" stroke-width="2.2"/>
+  <line x1="53.5" y1="50" x2="56.5" y2="50" stroke="#f59e0b" stroke-width="2.2"/>
+  <!-- Eyes -->
+  <circle cx="45" cy="50" r="2.6" fill="#0f172a"/>
+  <circle cx="65" cy="50" r="2.6" fill="#0f172a"/>
+  <circle cx="46" cy="49" r="0.9" fill="#ffffff"/>
+  <circle cx="66" cy="49" r="0.9" fill="#ffffff"/>
+  <!-- Mustache & smile -->
+  <path d="M44 62 Q50 58 55 61 Q60 58 66 62 Q61 65 55 63 Q49 65 44 62 Z" fill="#94a3b8"/>
+  <path d="M48 67 Q55 72 62 67" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  <!-- Set square / triangle ruler badge -->
+  <polygon points="82,28 100,48 82,48" fill="#fbbf24" stroke="#92400e" stroke-width="1.4"/>
+  <polygon points="86,36 93,44 86,44" fill="#1e3a5f"/>
+  <text x="16" y="34" font-size="13" font-weight="bold" fill="#7dd3fc" font-family="serif">Σ</text>
+</svg></div>
+    <div>
+      <div class="font-extrabold text-sm text-sky-300">عم جاوس 📐</div>
+      <div id="tour-step-lbl" class="text-[11px] text-slate-400"></div>
+    </div>
+  </div>
+  <p id="tour-msg" class="text-sm text-slate-100 leading-relaxed mb-3"></p>
+  <div class="flex items-center justify-between gap-2">
+    <button onclick="endTour()" class="text-xs text-slate-400 hover:text-white">تخطي</button>
+    <div class="flex gap-1.5">
+      <button id="tour-prev" onclick="moveTour(-1)" class="btn-soft text-xs py-1 px-2.5">السابق</button>
+      <button id="tour-next" onclick="moveTour(1)" class="btn-primary text-xs py-1 px-3">التالي</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHAPTERS = [{"id": 1, "code": "CH 01", "title": "The Binomial Theory", "titleAr": "نظرية ذات الحدين وتقريب الجذور", "icon": "📐", "summary": "المفكوك القياسي، الحالات الخاصة، إثبات متسلسلة ذات حدين (n, x, Sum)، وتقريب الجذور بشرط |x| < 1.", "pages": [{"title": "1.1 Core Formulas & Convergence Condition", "html": "\n<p>تُعدّ <b>نظرية ذات الحدين (Binomial Theorem)</b> أداة جبرية قوية لفك قوى مجموع حدين <span class=\"math\">(a + b)<sup>n</sup></span>. لو الأس <b>n</b> عدد صحيح موجب بينتهي المفكوك بعد <b>n + 1</b> حدّاً؛ أما لو سالب أو كسر فالمفكوك بيبقى <b>متسلسلة لا نهائية</b> لا تتقارب إلا تحت الشرط الصارم <span class=\"math\">|x| &lt; 1</span>.</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">الصيغة القياسية (لأي n حقيقي مع |x| &lt; 1)</div>\n  <div class=\"eq\">(1 + x)<sup>n</sup> = 1 + nx + <span class=\"frac\"><span>n(n−1)</span><span>2!</span></span> x<sup>2</sup> + <span class=\"frac\"><span>n(n−1)(n−2)</span><span>3!</span></span> x<sup>3</sup> + ⋯</div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">تحويل (a + b)<sup>n</sup> للصورة القياسية (لتقريب الجذور)</div>\n  <div class=\"eq\">(a + b)<sup>n</sup> = a<sup>n</sup> (1 + b/a)<sup>n</sup> &nbsp;&nbsp; شرط: a ≠ 0 ، |b/a| &lt; 1</div>\n</div>\n<h4>جدول الحالات الخاصة السريعة (كلها بشرط |x| &lt; 1)</h4>\n<table class=\"tbl\">\n  <thead><tr><th>المقدار</th><th>المفكوك</th><th>ملاحظة للتعرّف السريع</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ltr font-bold\">(1 + x)<sup>−1</sup></td><td class=\"ltr\">1 − x + x<sup>2</sup> − x<sup>3</sup> + ⋯</td><td>إشارات متناوبة ومعاملات كلها 1</td></tr>\n    <tr><td class=\"ltr font-bold\">(1 − x)<sup>−1</sup></td><td class=\"ltr\">1 + x + x<sup>2</sup> + x<sup>3</sup> + ⋯</td><td>جميع الإشارات موجبة (هندسية)</td></tr>\n    <tr><td class=\"ltr font-bold\">(1 + x)<sup>−2</sup></td><td class=\"ltr\">1 − 2x + 3x<sup>2</sup> − 4x<sup>3</sup> + ⋯</td><td>إشارات متناوبة ومعاملات 1, 2, 3, 4…</td></tr>\n  </tbody>\n</table>\n<div class=\"trap\"><b>⚠ فخ امتحان:</b> لا يصحّ أبداً استخدام الصيغة اللا نهائية إذا كان <span class=\"math\">|x| ≥ 1</span>! دايماً تحقّق من شرط التقارب بعد حساب <b>x</b>.</div>\n"}, {"title": "1.2 Proving a Binomial Series (n, x & Sum)", "html": "\n<p>النوع الأول والأشهر في الامتحان: <b>أثبت أن المتسلسلة ذات حدين ثم أوجد مجموعها</b>. الخطوات ثابتة:</p>\n<ol class=\"steps-list\">\n  <li>افرض إن المتسلسلة = <span class=\"math\">(1 + x)<sup>n</sup></span> واكتب المفكوك القياسي تحتها.</li>\n  <li>قارن الحد التاني: <span class=\"math\">nx = T<sub>2</sub> ⇒ x = T<sub>2</sub> / n</span>.</li>\n  <li>قارن الحد التالت: <span class=\"math\">[n(n−1)/2!] x<sup>2</sup> = T<sub>3</sub></span>، وعوّض عن <b>x</b> ثم اختصر <b>n</b> لإيجاد قيمة <b>n</b>.</li>\n  <li>احسب <b>x</b> وتأكد من <span class=\"math\">|x| &lt; 1</span> ومن مطابقة الحد الرابع، ثم احسب المجموع <span class=\"math\">(1 + x)<sup>n</sup></span>.</li>\n</ol>\n<h4>أمثلة المحاضرة المحلولة (ملخص النتائج والخطوات الحاسمة)</h4>\n<table class=\"tbl\">\n  <thead><tr><th>المتسلسلة</th><th>n</th><th>x</th><th>المجموع</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ltr\">1 + 1/4 + (1/4)(3/8) + (1/4)(3/8)(5/12) + ⋯</td><td class=\"ltr font-bold\">−1/2</td><td class=\"ltr font-bold\">−1/2</td><td class=\"ltr font-bold text-emerald-400\">√2</td></tr>\n    <tr><td class=\"ltr\">1 + 1/3 + (1/2!)(3/3<sup>2</sup>) + (1/3!)(3·5/3<sup>3</sup>) + ⋯</td><td class=\"ltr font-bold\">−1/2</td><td class=\"ltr font-bold\">−2/3</td><td class=\"ltr font-bold text-emerald-400\">√3</td></tr>\n    <tr><td class=\"ltr\">1 + 21/8 + (21/8)(27/16) + ⋯</td><td class=\"ltr font-bold\">−7/2</td><td class=\"ltr font-bold\">−3/4</td><td class=\"ltr font-bold text-emerald-400\">2<sup>7</sup> = 128</td></tr>\n    <tr><td class=\"ltr\">1 + (6/1!)(3/4) + (6·7/2!)(3/4)<sup>2</sup> + ⋯ <span class=\"text-amber-300\">(فاينال 2025)</span></td><td class=\"ltr font-bold\">−6</td><td class=\"ltr font-bold\">−3/4</td><td class=\"ltr font-bold text-emerald-400\">4<sup>6</sup> = 4096</td></tr>\n  </tbody>\n</table>\n<div class=\"verify\"><b>✓ تحقق رياضي (مثال تعليمي إضافي):</b> في <span class=\"math\">1 + 1/2 + (1·3)/(2!·2<sup>2</sup>) + ⋯</span> نحصل على <span class=\"math\">n = −1/2</span> و <span class=\"math\">x = −1</span> — انتبه! هنا <span class=\"math\">|x| = 1</span> تقع على حد التقارب والمفكوك <b>ينفجر</b> (<span class=\"math\">1/√(1−1) = ∞</span>).</div>\n"}, {"title": "1.3 Root Approximations & Common Traps", "html": "\n<p>لتقريب جذر <span class=\"math\"><sup>m</sup>√N</span> لأقرب جزء من مائة: اختار <b>أقرب عدد a</b> له جذر صحيح مباشر، واسحب <span class=\"math\">a<sup>1/m</sup></span> برّه القوس عشان الكسر <span class=\"math\">b/a</span> يبقى صغير جداً وتكفي <b>3 حدود فقط</b>.</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 5 (ص 3): تقريب ∛29</div>\n  <div class=\"eq\">∛(27+2) = 3(1 + 2/27)<sup>1/3</sup> ≈ 3[1 + 2/81 − 4/6561] ≈ <b>3.07</b></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 6 (ص 3): تقريب <sup>7</sup>√100</div>\n  <div class=\"eq\"><sup>7</sup>√(128−28) = 2(1 − 28/128)<sup>1/7</sup> ≈ 2[1 − 1/32 − 3/1024] ≈ <b>1.93</b></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 7 (2023): تقريب √40</div>\n  <div class=\"eq\">√(36+4) = 6(1 + 4/36)<sup>1/2</sup> ≈ 6[1 + 1/18 − 1/648] ≈ <b>6.324</b></div>\n</div>\n<div class=\"verify\"><b>✓ ملاحظة قراءة خط اليد (ص 4):</b> في مثال 7 ظهر المقام في سطر بخط يشبه 26 وبسير الخطوة التالية (1/18 و −1/648) يتأكد رياضياً بنسبة 100% أن المقام الصحيح هو <b>36</b>.</div>\n<div class=\"trap\"><b>⚠ أخطاء شائعة:</b> (1) نسيان إشارة السالب عند حساب <b>x = T<sub>2</sub>/n</b> أو في الأس. (2) نسيان مضروب المقام (2!, 3!). (3) اختيار <b>a</b> بعيدة عن العدد فيبطئ التقريب (مثلاً √40 نختار 36 وليس 25).</div>\n"}]}, {"id": 2, "code": "CH 02", "title": "Partial Fractions", "titleAr": "الكسور الجزئية والقسمة المطولة", "icon": "➗", "summary": "شرط الكسر الحقيقي deg(P) < deg(Q)، القسمة المطولة، الحالات الـ 3 للتحليل، والمميز Δ = b² − 4ac.", "pages": [{"title": "2.1 Proper Fraction Rule & The 3 Cases", "html": "\n<p>الهدف من <b>الكسور الجزئية (Partial Fractions)</b> هو تفكيك كسر جبري معقّد <span class=\"math\">P(x)/Q(x)</span> لمجموع كسور أبسط.</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">القاعدة الذهبية قبل ما تبدأ</div>\n  <div class=\"eq\">لازم <b>deg(P) &lt; deg(Q)</b> (كسر حقيقي). لو <b>deg(P) ≥ deg(Q)</b> اعمل <b>قسمة مطولة (Long Division)</b> الأول:</div>\n  <div class=\"eq\" style=\"margin-top:6px;\">P(x)/Q(x) = Quotient + Remainder / Q(x)</div>\n</div>\n<h4>الحالات الثلاث لتحليل المقام</h4>\n<table class=\"tbl\">\n  <thead><tr><th>الحالة</th><th>شكل المقام</th><th>صورة التفكيك</th></tr></thead>\n  <tbody>\n    <tr><td><b>الأولى</b></td><td class=\"ltr\">عوامل خطية غير مكررة: (x+n)(x+m)</td><td class=\"ltr\">A/(x+n) + B/(x+m)</td></tr>\n    <tr><td><b>الثانية</b></td><td class=\"ltr\">عامل خطي مكرر: (x+n)(x+m)<sup>3</sup></td><td class=\"ltr\">A/(x+n) + B/(x+m) + C/(x+m)<sup>2</sup> + D/(x+m)<sup>3</sup></td></tr>\n    <tr><td><b>الثالثة</b></td><td class=\"ltr\">عامل تربيعي غير قابل للتحليل: x(x<sup>2</sup>+x+1)</td><td class=\"ltr\">A/x + (Bx + C)/(x<sup>2</sup>+x+1)</td></tr>\n  </tbody>\n</table>\n<h4>اختبار قابلية التحليل فوق ℝ</h4>\n<p>احسب المميز <b>Δ = b<sup>2</sup> − 4ac</b>: لو <b>Δ &lt; 0</b> يبقى العامل غير قابل للتحليل (الحالة الثالثة). وتذكّر: <span class=\"math\">x<sup>2</sup> + a<sup>2</sup></span> لا يُحلّل فوق ℝ، أما <span class=\"math\">x<sup>2</sup> − a<sup>2</sup> = (x−a)(x+a)</span>، و <span class=\"math\">x<sup>3</sup> ± a<sup>3</sup> = (x±a)(x<sup>2</sup> ∓ ax + a<sup>2</sup>)</span>.</p>\n"}, {"title": "2.2 Distinct & Repeated Linear Examples", "html": "\n<p>في <b>العوامل الخطية غير المكررة</b> استخدم <b>أصفار المقام</b> مباشرة (أسرع طريقة)؛ وفي <b>المكررة</b> ابدأ بأصفار المقام ثم <b>مقارنة المعاملات (Comparing Coefficients)</b>.</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 1 (حالة أولى): 3 / (x² + 2x − 8)</div>\n  <div class=\"eq\">x²+2x−8 = (x−2)(x+4) ⇒ A = 1/2 (عند x=2) ، B = −1/2 (عند x=−4)</div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 2 (قسمة مطولة + حالة أولى): (x³ + 4x² + 3) / (x² + 2x − 3)</div>\n  <div class=\"eq\">خارج القسمة = (x + 2)، والباقي = (−x + 9) ⇒ (x + 2) + <span class=\"frac\"><span>−3</span><span>x+3</span></span> + <span class=\"frac\"><span>2</span><span>x−1</span></span></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 4 (حالة ثانية — مكرر): 4 / [(x + 2)x³]</div>\n  <div class=\"eq\">D = 2 (عند x=0)، A = −1/2 (عند x=−2)، ومن معامل x³: B = 1/2، ومن معامل x: C = −1</div>\n</div>\n<p>وكذلك من أمثلة الامتحانات: في <b>مثال 3 (Quiz 2024)</b>: <span class=\"math\">6x²+10x / [(x+1)(x²+2x−3)] = 1/(x+1) + 2/(x−1) + 3/(x+3)</span>.</p>\n"}, {"title": "2.3 Irreducible Quadratics & Common Traps", "html": "\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 5 (حالة ثالثة): (2x² + x + 1) / [(x+2)(x²+x+5)]</div>\n  <div class=\"eq\">Δ = 1 − 20 = −19 &lt; 0 ⇒ A/(x+2) + (Bx+C)/(x²+x+5) ⇒ <b>A=1, B=1, C=−2</b></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 7 (Quiz 2026): (3x² + 8x + 9) / [(x+1)(x²+2x+3)]</div>\n  <div class=\"eq\">Δ = 4 − 12 = −8 &lt; 0 ⇒ <b>2/(x+1) + (x+3)/(x²+2x+3)</b></div>\n</div>\n<div class=\"verify\"><b>✓ ملاحظة حول ملف الدائرة (ص 14):</b> ظهر جمع كسور جزئية مكتوب بخط اليد ناتجه <span class=\"math\">(2x² + 2) / [x(x−1)(x+2)] = −1/x + (4/3)/(x−1) + (5/3)/(x+2)</span>.</div>\n<div class=\"trap\"><b>⚠ فخاخ الكسور الجزئية:</b> (1) تخطّي القسمة المطولة عند <b>deg(P) ≥ deg(Q)</b>. (2) كتابة <b>B</b> فقط فوق العامل التربيعي غير القابل للتحليل بدل <b>Bx + C</b>. (3) نسيان القوى الوسيطة في العامل المكرر (مثلاً نسيان B/x و C/x² عند x³).</div>\n"}]}, {"id": 3, "code": "CH 03", "title": "Sum of Series", "titleAr": "مجموع المتسلسلات (4 طرق)", "icon": "∑", "summary": "طريقة الفروق (Telescoping)، القوانين المعروفة، المعاملات غير المعينة، والمتسلسلة الهندسية–العددية.", "pages": [{"title": "3.1 Difference (Telescoping) & Known Power Sums", "html": "\n<p><b>أولاً: طريقة الفروق (Difference Method):</b> لو قدرنا نكتب الحد العام كفرق بين قيمتين متتاليتين <span class=\"math\">a<sub>r</sub> = φ(r+1) − φ(r)</span>، كل الحدود الوسطى تختفي بالاختصار ويتبقى فقط:</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">القانون التلسكوبي</div>\n  <div class=\"eq\">∑<sub>r=1</sub><sup>n</sup> [φ(r+1) − φ(r)] = φ(n+1) − φ(1)</div>\n</div>\n<h4>أهم النتائج المحفوظة من المحاضرة</h4>\n<table class=\"tbl\">\n  <thead><tr><th>المتسلسلة</th><th>المجموع S<sub>n</sub></th></tr></thead>\n  <tbody>\n    <tr><td class=\"ltr\">∑ r = 1 + 2 + ⋯ + n</td><td class=\"ltr font-bold\">n(n+1) / 2</td></tr>\n    <tr><td class=\"ltr\">∑ r<sup>2</sup> = 1<sup>2</sup> + 2<sup>2</sup> + ⋯ + n<sup>2</sup></td><td class=\"ltr font-bold\">n(n+1)(2n+1) / 6</td></tr>\n    <tr><td class=\"ltr\">∑ r<sup>3</sup> = 1<sup>3</sup> + 2<sup>3</sup> + ⋯ + n<sup>3</sup></td><td class=\"ltr font-bold\">[n(n+1) / 2]<sup>2</sup></td></tr>\n    <tr><td class=\"ltr\">∑ r(r+1) = 1·2 + 2·3 + ⋯</td><td class=\"ltr font-bold\">n(n+1)(n+2) / 3</td></tr>\n    <tr><td class=\"ltr\">∑ r(r+1)(r+2) = 1·2·3 + ⋯</td><td class=\"ltr font-bold\">n(n+1)(n+2)(n+3) / 4</td></tr>\n    <tr><td class=\"ltr\">∑ 1/[r(r+1)]</td><td class=\"ltr font-bold\">1 − 1/(n+1)</td></tr>\n    <tr><td class=\"ltr\">∑ r · r!</td><td class=\"ltr font-bold\">(n+1)! − 1</td></tr>\n  </tbody>\n</table>\n<div class=\"verify\"><b>✓ تحقق رياضي مهم (ص 5):</b> في إثبات <b>∑r³</b> كتب سطر التعويض بخط اليد −3/2 n(n+1) سهواً بينما معامل ∑r هو <b>−2</b> وليس −3، فيكون الصحيح <b>−n(n+1)</b> وتبقى النتيجة النهائية الصحيحة [n(n+1)/2]².</div>\n"}, {"title": "3.2 Undetermined Coefficients Method", "html": "\n<p>بنستخدمها لما تكون العوامل <b>غير متتالية</b> مثل <span class=\"math\">r(r+2)</span> أو <span class=\"math\">(3r−2)(3r+1)</span>، فطريقة الفروق البسيطة ما تنفعش مباشرة!</p>\n<ol class=\"steps-list\">\n  <li>افرض <span class=\"math\">S<sub>n</sub></span> كثير حدود درجته <b>(درجة a<sub>n</sub> + 1)</b>: مثلاً لو a<sub>n</sub> تربيعية يبقى <span class=\"math\">S<sub>n</sub> = a<sub>0</sub> + a<sub>1</sub>n + a<sub>2</sub>n<sup>2</sup> + a<sub>3</sub>n<sup>3</sup></span>.</li>\n  <li>استبدل كل <b>n</b> بـ <b>(n+1)</b> لتحصل على <span class=\"math\">S<sub>n+1</sub></span>.</li>\n  <li>اطرح: <span class=\"math\">a<sub>n+1</sub> = S<sub>n+1</sub> − S<sub>n</sub></span>.</li>\n  <li>قارن معاملات قوى <b>n</b> لإيجاد <b>a<sub>3</sub>, a<sub>2</sub>, a<sub>1</sub></b>، ثم عوّض بـ <b>n = 1</b> لإيجاد <b>a<sub>0</sub></b>.</li>\n</ol>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 1: 1·4 + 4·7 + 7·10 + ⋯</div>\n  <div class=\"eq\">a<sub>n</sub> = (3n−2)(3n+1) ⇒ a<sub>3</sub>=3, a<sub>2</sub>=3, a<sub>1</sub>=−2, a<sub>0</sub>=0 ⇒ <b>S<sub>n</sub> = n(3n² + 3n − 2)</b></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 2: 1·11 + 2·12 + 3·13 + ⋯</div>\n  <div class=\"eq\">a<sub>n</sub> = n(n+10) ⇒ <b>S<sub>n</sub> = (1/6) n(n+1)(2n + 31)</b></div>\n</div>\n"}, {"title": "3.3 Arithmetico-Geometric Series", "html": "\n<p>تتكوّن من ضرب حدود متوالية <b>عددية</b> في حدود متوالية <b>هندسية</b> أساسها <b>x</b>. الفكرة الذهبية: <b>اضرب في x واطرح!</b></p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال (i) ص 7–8: S<sub>n</sub> = 3 + 5x + 7x² + ⋯ + (2n+1)x<sup>n−1</sup> (x ≠ 1)</div>\n  <div class=\"eq\">S<sub>n</sub>(1 − x) = 3 − (2n+1)x<sup>n</sup> + 2x · <span class=\"frac\"><span>1 − x<sup>n−1</sup></span><span>1 − x</span></span></div>\n  <div class=\"eq\" style=\"margin-top:6px;\"><b>S<sub>n</sub> = <span class=\"frac\"><span>3 − (2n+1)x<sup>n</sup></span><span>1 − x</span></span> + <span class=\"frac\"><span>2x(1 − x<sup>n−1</sup>)</span><span>(1 − x)<sup>2</sup></span></span></b></div>\n</div>\n<div class=\"verify\"><b>✓ تحقق رياضي مهم (ص 8):</b> في السطر الأخير بخط اليد سقط العامل <b>2x</b> من بسط الكسر التاني عند القسمة على (1−x)! بالتأكد عند x=2, n=2: الصيغة المصححة تعطي <b>13 = 3 + 5(2)</b>.</div>\n<div class=\"trap\"><b>⚠ فخ:</b> لا تنسَ أبداً العامل <b>dx</b> (أساس العددية × أساس الهندسية) في بسط الكسر التاني بعد القسمة على (1−x)!</div>\n"}]}, {"id": 4, "code": "CH 04", "title": "Convergence & Divergence Tests", "titleAr": "اختبارات التقارب والتباعد ومتسلسلات القوى", "icon": "∞", "summary": "الحد العام، الهندسية، p-Series، المقارنة، دالمبرت، كوشي، لايبنتز، المطلق vs المشروط، ونصف قطر التقارب R.", "pages": [{"title": "4.1 Master Quick-Reference Table", "html": "\n<table class=\"tbl\">\n  <thead><tr><th>الاختبار</th><th>الشرط / الصيغة</th><th>التقارب / التباعد</th><th>متى نستخدمه؟</th></tr></thead>\n  <tbody>\n    <tr><td><b>الحد العام</b></td><td class=\"ltr\">lim a<sub>n</sub></td><td>≠ 0 ⇒ تباعدية</td><td>أول خطوة دائماً!</td></tr>\n    <tr><td><b>الهندسية</b></td><td class=\"ltr\">∑ a r<sup>n−1</sup></td><td>|r| &lt; 1 تقارب ، |r| ≥ 1 تباعد</td><td>ثابت مرفوع لأس n</td></tr>\n    <tr><td><b>p-Series</b></td><td class=\"ltr\">∑ 1 / n<sup>k</sup></td><td>k &gt; 1 تقارب ، k ≤ 1 تباعد</td><td>للمقارنة معها</td></tr>\n    <tr><td><b>المقارنة المباشرة</b></td><td class=\"ltr\">0 ≤ a<sub>n</sub> ≤ b<sub>n</sub></td><td>b<sub>n</sub> تقاربية ⇒ a<sub>n</sub> تقاربية</td><td>كسور بسيطة أو ln n</td></tr>\n    <tr><td><b>المقارنة بالنهاية</b></td><td class=\"ltr\">lim a<sub>n</sub>/b<sub>n</sub> = L ∈ (0,∞)</td><td>تتفقان معاً دائماً</td><td>كثيرات حدود وجذور</td></tr>\n    <tr><td><b>النسبة (دالمبرت)</b></td><td class=\"ltr\">L = lim |a<sub>n+1</sub>/a<sub>n</sub>|</td><td>L&lt;1 تقارب ، L&gt;1 تباعد ، L=1 يفشل</td><td>مضروب n! أو قوى a<sup>n</sup></td></tr>\n    <tr><td><b>الجذر (كوشي)</b></td><td class=\"ltr\">L = lim <sup>n</sup>√a<sub>n</sub></td><td>L&lt;1 تقارب ، L&gt;1 تباعد ، L=1 يفشل</td><td>المقدار كله أس n</td></tr>\n    <tr><td><b>لايبنتز</b></td><td class=\"ltr\">∑ (−1)<sup>n+1</sup> a<sub>n</sub></td><td>متناقصة و lim a<sub>n</sub> = 0 ⇒ تقارب</td><td>إشارة متناوبة (−1)<sup>n</sup></td></tr>\n  </tbody>\n</table>\n<div class=\"verify\"><b>✓ تصحيح مهم (sheet 2 ص 10):</b> شرط <i>lim a<sub>n</sub> = 0 والحدود متناقصة</i> يكفي <b>فقط للمتسلسلات المتناوبة (لايبنتز)</b>، ولا يكفي إطلاقاً للموجبة! أشهر مثال مضاد: <b>المتسلسلة التوافقية ∑ 1/n</b> (تباعدية رغم إن lim 1/n = 0).</div>\n"}, {"title": "4.2 Comparison, Ratio & Root Tests", "html": "\n<p><b>كيف تختار b<sub>n</sub> في المقارنة بالنهاية؟</b> خُد <b>أعلى قوة في البسط ÷ أعلى قوة في المقام</b>!</p>\n<ul>\n  <li><span class=\"math\">∑ (3n²+n+1)/(n⁵+1)</span> → قارن بـ <span class=\"math\">b<sub>n</sub> = 1/n³</span> (k=3&gt;1 ⇒ <b>تقاربية</b>).</li>\n  <li><span class=\"math\">∑ (n+1)/√(2n⁴+5)</span> → قارن بـ <span class=\"math\">b<sub>n</sub> = n/n² = 1/n</span> (k=1 ⇒ <b>تباعدية</b>).</li>\n  <li><span class=\"math\">∑ 3ⁿ/n!</span> → اختبار النسبة: <span class=\"math\">L = lim 3/(n+1) = 0 &lt; 1</span> ⇒ <b>تقاربية</b>.</li>\n  <li><span class=\"math\">∑ (n!)²/(2n)!</span> → تذكّر <span class=\"math\">(2(n+1))! = (2n+2)(2n+1)(2n)!</span> ⇒ <span class=\"math\">L = 1/4 &lt; 1</span> ⇒ <b>تقاربية</b>.</li>\n  <li><span class=\"math\">∑ 1/(ln 2)ⁿ</span> → اختبار الجذر: <span class=\"math\">L = 1/ln 2 ≈ 1.443 &gt; 1</span> ⇒ <b>تباعدية</b>.</li>\n</ul>\n<div class=\"verify\"><b>✓ تحقق (sheet 1 ص 4):</b> في <span class=\"math\">∑ (4−n)/(n³+1)</span> تصبح الحدود <b>سالبة</b> من n ≥ 5، فالأصح تطبيق المقارنة بالنهاية على <b>|a<sub>n</sub>|</b> فنحصل على L = +1 ⇒ تقاربية مطلقاً.</div>\n"}, {"title": "4.3 Absolute vs. Conditional & Power Series", "html": "\n<div class=\"verify\"><b>✓ تصحيح تعريفي حرج (sheet 1 ص 9):</b>\n<br>• <b>Absolute Convergence:</b> إذا كانت <b>∑ |a<sub>n</sub>|</b> تقاربية.\n<br>• <b>Conditional Convergence:</b> إذا كانت <b>∑ a<sub>n</sub> تقاربية</b> وفي نفس الوقت <b>∑ |a<sub>n</sub>| تباعدية</b>.\n<br>تباعد ∑|a<sub>n</sub>| وحده <b>لا يعني</b> تقارب مشروط! مثلاً <span class=\"math\">∑ (−1)ⁿ 3ⁿ/n³</span> تباعدية لأن <span class=\"math\">lim |a<sub>n</sub>| = ∞ ≠ 0</span>.</div>\n<h4>متسلسلات القوى (Power Series) — نصف قطر التقارب R</h4>\n<p>نطبّق اختبار النسبة <span class=\"math\">lim |a<sub>n+1</sub>/a<sub>n</sub>| &lt; 1</span> لإيجاد <b>R</b>:</p>\n<table class=\"tbl\">\n  <thead><tr><th>المتسلسلة</th><th>نصف القطر R</th><th>فترة التقارب</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ltr\">∑ n x<sup>n</sup> / 4<sup>n</sup></td><td class=\"ltr font-bold\">R = 4</td><td class=\"ltr\">|x| &lt; 4</td></tr>\n    <tr><td class=\"ltr\">∑ x<sup>n</sup> / n!</td><td class=\"ltr font-bold\">R = ∞</td><td class=\"ltr\">(−∞, ∞)</td></tr>\n    <tr><td class=\"ltr\">∑ (−1)<sup>n</sup> x<sup>n</sup> / [3<sup>n</sup>(n+1)]</td><td class=\"ltr font-bold\">R = 3</td><td class=\"ltr font-bold\">(−3, 3] (باختبار الطرفين)</td></tr>\n  </tbody>\n</table>\n"}]}, {"id": 5, "code": "CH 05", "title": "Linear Systems & Gauss", "titleAr": "أنظمة المعادلات الخطية وطريقة جاوس", "icon": "🧮", "summary": "الرتبة Rank، الحذف لجاوس وGauss-Jordan (RREF)، وأنظمة المعاملات (λ, μ) مع تصحيحات الإشارات.", "pages": [{"title": "5.1 Rank Conditions & Geometric Meaning", "html": "\n<p>النظام الخطي <span class=\"math\">AX = B</span> يُمثّل بمصفوفة موسّعة <span class=\"math\">[A | B]</span>. بعد إجراء العمليات الأولية على الصفوف (تبديل صفين، ضرب صف في ثابت غير صفري، جمع مضاعف صف على آخر)، نحدد نوع الحل من <b>الرتبة (Rank)</b>:</p>\n<table class=\"tbl\">\n  <thead><tr><th>الشرط على الرتبة</th><th>علامة الصف الأخير</th><th>نوع الحل (وفي 2D)</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ltr font-bold\">rank[A|B] = rank(A) = n</td><td class=\"ltr\">[0 0 k | d] , k ≠ 0</td><td><b>حل وحيد</b> (متقاطعان)</td></tr>\n    <tr><td class=\"ltr font-bold\">rank[A|B] = rank(A) &lt; n</td><td class=\"ltr\">[0 0 0 | 0]</td><td><b>عدد لا نهائي من الحلول</b> (منطبقان)</td></tr>\n    <tr><td class=\"ltr font-bold\">rank[A|B] &gt; rank(A)</td><td class=\"ltr\">[0 0 0 | d] , d ≠ 0</td><td><b>لا يوجد حل</b> (متوازيان)</td></tr>\n  </tbody>\n</table>\n<p>وفي <b>Gauss-Jordan (RREF)</b> نستمر بعد جاوس حتى يصبح كل عنصر قيادي <b>1</b> وكل العناصر <b>فوقه وتحته أصفاراً</b>، وتكون الصفوف الصفرية بالأسفل.</p>\n"}, {"title": "5.2 Gaussian Elimination Examples", "html": "\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 1 (حل وحيد — 3×3)</div>\n  <div class=\"eq\">الصفوف تختزل إلى: [1 3/2 −1 | 0] ، [0 1 −10/3 | −2] ، [0 0 1 | 1/2]</div>\n  <div class=\"eq\" style=\"margin-top:4px;\">بالتعويض العكسي: <b>(x₁, x₂, x₃) = (−3/2, 4/3, 1/2)</b></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 3 (عدد لا نهائي — 4 مجاهيل)</div>\n  <div class=\"eq\">rank[A|B] = rank(A) = 2 &lt; 4 ⇒ متغيرين حرّين x₂ = s ، x₃ = t ⇒ <b>x₄ = 4t−3 ، x₁ = 5−6t+3s</b></div>\n</div>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 4 (لا يوجد حل)</div>\n  <div class=\"eq\">الصف الأخير [0 0 0 | −2] ⇒ تناقض 0 = −2 ⇒ <b>No Solution</b></div>\n</div>\n"}, {"title": "5.3 Parameter Systems (λ, μ) — Critical Checks!", "html": "\n<p>في أسئلة الامتحان ذات المعاملات <b>λ</b> و <b>μ</b>، ركّز على الصف الأخير بعد الاختزال الصفي!</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 1: الصف الأخير [0  0  |λ|−2 | λ²−3λ+2]</div>\n  <div class=\"eq\">وحيد: <b>λ ≠ 2 و λ ≠ −2</b> &nbsp;|&nbsp; لا نهائي: <b>λ = 2</b> &nbsp;|&nbsp; لا يوجد: <b>λ = −2</b></div>\n</div>\n<div class=\"verify\"><b>✓ تصحيح إشارة مهم (مثال 2، ص 13–14):</b> النظام <span class=\"math\">x+y+λz=λ, λx+y+z=1, x+λy+z=λ</span>. بعد الاختزال يظهر (1−λ) و (λ−1) متعاكسان في الإشارة! لذا نجمع <b>R₂ + R₃</b> (وليس −R₂ + R₃). النتيجة الصحيحة: <b>وحيد (λ ≠ 1, λ ≠ −2) | لا نهائي (λ = 1) | لا يوجد (λ = −2)</b>.</div>\n<div class=\"verify\"><b>✓ تصحيح مهم (مثال 3، ص 16):</b> الصف الأخير [0  0  λ−3 | μ−10]. وجود الحل الوحيد يعتمد <b>فقط على λ ≠ 3 لأي قيمة لـ μ</b>! (قيمة μ لا تؤثر إطلاقاً على det(A) ≠ 0).</div>\n"}]}, {"id": 6, "code": "CH 06", "title": "Straight Line & Triangle", "titleAr": "الخط المستقيم ومنصفات الزوايا والمساحة", "icon": "📏", "summary": "الصور الـ 6 للخط، قاعدة إشارة الصورة العمودية، البُعد الموجّه، المنصف الحاد والمنفرج، ومساحة المثلث.", "pages": [{"title": "6.1 All 6 Forms of a Straight Line", "html": "\n<table class=\"tbl\">\n  <thead><tr><th>الصورة</th><th>المعادلة</th><th>متى نستخدمها؟</th></tr></thead>\n  <tbody>\n    <tr><td><b>Point-Slope</b></td><td class=\"ltr\">y − y₁ = m(x − x₁)</td><td>نقطة وميل</td></tr>\n    <tr><td><b>Slope-Intercept</b></td><td class=\"ltr\">y = mx + b</td><td>إيجاد الميل m والمقطع b</td></tr>\n    <tr><td><b>Two-Point</b></td><td class=\"ltr\">(y−y₁)/(x−x₁) = (y₂−y₁)/(x₂−x₁)</td><td>نقطتان على المستقيم</td></tr>\n    <tr><td><b>Two-Intercept</b></td><td class=\"ltr\">x/a + y/b = 1</td><td>المقطع السيني a والصادي b</td></tr>\n    <tr><td><b>General Form</b></td><td class=\"ltr\">Ax + By + C = 0</td><td>m = −A/B ، C=0 يمر بالأصل</td></tr>\n    <tr><td><b>Normal Form</b></td><td class=\"ltr\">(Ax+By+C) / (±√(A²+B²)) = 0</td><td>x cos ω + y sin ω = p</td></tr>\n  </tbody>\n</table>\n<div class=\"trap\"><b>⚠ قاعدة إشارة الجذر (ص 7):</b> نختار الإشارة <b>±</b> قبل <span class=\"math\">√(A²+B²)</span> مطابقةً لإشارة <b>B</b> إذا كان B ≠ 0، ومطابقة لإشارة <b>A</b> إذا كان B = 0.</div>\n"}, {"title": "6.2 Directed Distance & Angle Bisectors", "html": "\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">البُعد العمودي (موجب دائماً) vs البُعد الموجّه (لتحديد الجهة)</div>\n  <div class=\"eq\">h = |Ax₀+By₀+C| / √(A²+B²) &nbsp;&nbsp;|&nbsp;&nbsp; d = (Ax₀+By₀+C) / (±√(A²+B²))</div>\n</div>\n<p>في <b>مثال ص 8</b> للمستقيم <span class=\"math\">3x−4y−8=0</span> (B=−4 &lt; 0 فنأخذ المقام −5): النقطة (2,3) تعطي <b>+14/5 &gt; 0</b>، والنقطة (1,−4) تعطي <b>−11/5 &lt; 0</b> ← إشارتان متعاكستان يعني <b>في جهتين مختلفتين</b> من المستقيم.</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">معادلتا منصّفي الزاوية بين L₁ و L₂ (d₁ = ±d₂)</div>\n  <div class=\"eq\"><span class=\"frac\"><span>A₁x+B₁y+C₁</span><span>±√(A₁²+B₁²)</span></span> = ± <span class=\"frac\"><span>A₂x+B₂y+C₂</span><span>±√(A₂²+B₂²)</span></span></div>\n</div>\n<p><b>كيف تميّز المنصف الحاد من المنفرج؟</b> احسب الزاوية θ بين L₁ والمنصف عبر <span class=\"math\">cos θ = |n₁·n_b| / (‖n₁‖‖n_b‖)</span>: لو <b>θ &lt; 45°</b> يبقى <b>منصّف الزاوية الحادة</b>، ولو <b>θ &gt; 45°</b> يبقى <b>المنفرجة</b>!</p>\n"}, {"title": "6.3 Area of a Triangle (Determinant)", "html": "\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مساحة المثلث بمعلومية رؤوسه</div>\n  <div class=\"eq\">Area = ± <span class=\"frac\"><span>1</span><span>2</span></span> det [ xᵢ &nbsp; yᵢ &nbsp; 1 ] &nbsp;&nbsp; (نختار الإشارة لتكون المساحة موجبة)</div>\n</div>\n<p>ولو طلعت <b>Area = 0</b> يبقى النقاط الثلاث <b>على استقامة واحدة (Collinear)</b>!</p>\n<div class=\"verify\"><b>✓ تحقق حسابي مهم (ص 4–5):</b>\n<br>• في (a) للرؤوس A(2,3), B(5,7), C(−3,4): المحدد الدقيق = 25 − 2 = 23 ⇒ <b>Area = 23/2</b> (وليس 13/2).\n<br>• في (b) للرؤوس A(7,5), B(−11,6), C(3,−2): المحدد = 130، والكتاب نبه إن الأصل نسي الضرب في 1/2 ⇒ <b>Area = 130/2 = 65</b>!</div>\n"}]}, {"id": 7, "code": "CH 07", "title": "The Circle (Cartesian & Polar)", "titleAr": "الدائرة (كارتيزية وقطبية) والمحور الجذري", "icon": "⭕", "summary": "الصور الكارتيزية الـ 4، المحور الجذري C₁−C₂=0، والمعادلة القطبية r²+ρ²−2rρ cos(θ−α)=a².", "pages": [{"title": "7.1 Cartesian Forms & Radical Axis", "html": "\n<table class=\"tbl\">\n  <thead><tr><th>الحالة</th><th>المعادلة</th><th>ملاحظات مستخلصة</th></tr></thead>\n  <tbody>\n    <tr><td><b>القياسية</b></td><td class=\"ltr\">(x−h)² + (y−k)² = r²</td><td>المركز (h, k)، نصف القطر r (r²&gt;0 حقيقية)</td></tr>\n    <tr><td><b>العامة</b></td><td class=\"ltr\">x² + y² + Dx + Ey + F = 0</td><td>المركز (−D/2, −E/2) ، r = ½√(D²+E²−4F)</td></tr>\n    <tr><td><b>طرفا قطر</b></td><td class=\"ltr\">(x−x₁)(x−x₂)+(y−y₁)(y−y₂)=0</td><td>الطرفان (x₁,y₁) و (x₂,y₂)</td></tr>\n    <tr><td><b>المحور الجذري</b></td><td class=\"ltr\">C₁ − C₂ = 0</td><td>ساوِ معاملي x²+y² أولاً!</td></tr>\n  </tbody>\n</table>\n<div class=\"verify\"><b>✓ تنبيه خطأ مطبعي (ص 4):</b> في الصيغة العامة للمحور الجذري بخط اليد كُتب (E₁−E₂)x بدل <b>(E₁−E₂)y</b> — الصحيح: <span class=\"math\">(D₁−D₂)x + (E₁−E₂)y + (F₁−F₂) = 0</span>.</div>\n"}, {"title": "7.2 Polar Equation of a Circle", "html": "\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">الصورة القطبية العامة (مركزها (ρ, α) ونصف قطرها a)</div>\n  <div class=\"eq\">r² + ρ² − 2rρ cos(θ − α) = a²</div>\n</div>\n<ul>\n  <li><b>تمر بالقطب (Origin):</b> فإن <b>a = ρ</b> (مثل مركز (5,0) تمر بالقطب ⇒ <span class=\"math\">r = 10 cos θ</span>).</li>\n  <li><b>تمس المحور القطبي (Polar Axis):</b> فإن <b>a = |ρ sin α|</b> (وليس a = ρ!).</li>\n</ul>\n<div class=\"verify\"><b>✓ تصحيحان هندسيان مهمان من المحاضرة:</b>\n<br>• <b>ص 6 (عامل 2 المفقود):</b> دائرة مركزها (8,120°) وتمر بـ (4,60°): <span class=\"math\">a² = 16 + 64 − <b>2</b>(4)(8)cos(−60°) = 48</span> ⇒ <span class=\"math\">r² − 16r cos(θ−120°) = −16</span>.\n<br>• <b>ص 5 و7 (تمس المحور القطبي):</b> مركز (6, π/3) وتمس المحور القطبي ⇒ <span class=\"math\">a = 6 sin(π/3) = 3√3</span> (وليس 6!) ⇒ <span class=\"math\">r² − 12r cos(θ−π/3) + 9 = 0</span>.</div>\n"}, {"title": "7.3 Extracting Polar Center & Radius", "html": "\n<p>لتحويل معادلة معطاة للصورة القياسية، فكّ <span class=\"math\">cos(θ−α) = cos α cos θ + sin α sin θ</span> وقارن المعاملات!</p>\n<div class=\"eq-box\">\n  <div class=\"eq-lbl\">مثال 6 (ص 8–9): r² − 2r cos θ − 2√3 r sin θ = 12</div>\n  <div class=\"eq\">ρ cos α = 1 ، ρ sin α = √3 ⇒ ρ² = 1+3 = 4 ⇒ <b>ρ = 2 ، α = π/3</b></div>\n  <div class=\"eq\" style=\"margin-top:4px;\">a² = 12 + ρ² = 12 + 4 = 16 ⇒ <b>a = 4</b></div>\n</div>\n<div class=\"trap\"><b>⚠ لا تنسَ الربع!</b> في مثال 5 (<span class=\"math\">ρ cos α = −3/2 &lt; 0</span> و <span class=\"math\">ρ sin α = −3√3/2 &lt; 0</span>) تقع α في <b>الربع الثالث</b> أي <b>α = 4π/3 (240°)</b>!</div>\n"}]}];
+const QUESTIONS = [{"id": 1, "ch": 1, "type": "mcq", "q": "The infinite binomial expansion of (1 + x)^n (for non-integer or negative n) converges if and only if:", "opts": ["|x| < 1", "|x| ≤ 1", "x > 0", "n > 0"], "ans": 0, "sol": "For negative or fractional real exponents n, the infinite binomial series converges strictly when |x| < 1. At |x| = 1 it is not guaranteed to converge (e.g., (1+x)^(-1/2) diverges at x = -1).", "trap": "Check |x| < 1 AFTER finding x — never assume convergence for |x| = 1."}, {"id": 2, "ch": 1, "type": "mcq", "q": "Which expression is the standard expansion of (1 − x)^(−1) for |x| < 1?", "opts": ["1 + x + x² + x³ + ⋯", "1 − x + x² − x³ + ⋯", "1 + 2x + 3x² + 4x³ + ⋯", "1 − 2x + 3x² − 4x³ + ⋯"], "ans": 0, "sol": "Substituting −x into (1 + u)^(−1) = 1 − u + u² − u³ + ⋯ flips every odd power to positive, yielding 1 + x + x² + x³ + ⋯ (a geometric series with r = x).", "trap": "Do not confuse (1 − x)^(−1) (all plus signs) with (1 + x)^(−1) (alternating signs)."}, {"id": 3, "ch": 1, "type": "mcq", "q": "What is the coefficient of x² in the binomial expansion of (1 + x)^(−2) for |x| < 1?", "opts": ["3", "−3", "2", "−2"], "ans": 0, "sol": "With n = −2: n(n−1)/2! = (−2)(−3)/2 = 3. The full series is 1 − 2x + 3x² − 4x³ + ⋯.", "trap": "Watch the double negative (−2)(−3) = +6, divided by 2! gives +3."}, {"id": 4, "ch": 1, "type": "mcq", "q": "For the binomial series 1 + (1/4) + (1·3)/(4·8) + (1·3·5)/(4·8·12) + ⋯, which (n, x) values produce it?", "opts": ["n = −1/2, x = −1/2", "n = 1/2, x = 1/2", "n = −1/2, x = 1/2", "n = −3/2, x = −1/4"], "ans": 0, "sol": "Term 1: nx = 1/4. Term 2: n(n−1)x²/2! = 3/32. Dividing T₂/T₁²·2 gives (n−1)/n = 3 ⇒ n = −1/2, then x = (1/4)/(−1/2) = −1/2. The sum is (1 − 1/2)^(−1/2) = √2.", "trap": "Keep the sign of x when plugging into (1 + x)^n: here x = −1/2 so 1 + x = 1/2."}, {"id": 5, "ch": 1, "type": "mcq", "q": "Using (a + b)^n = a^n (1 + b/a)^n to approximate ∛29, which choice of (a, b) satisfies |b/a| < 1?", "opts": ["a = 27, b = 2", "a = 8, b = 21", "a = 64, b = −35", "a = 25, b = 4"], "ans": 0, "sol": "27 is the closest perfect cube to 29, so a = 27, b = 2, and b/a = 2/27 ≈ 0.074 (|b/a| < 1). Thus ∛29 = 3(1 + 2/27)^(1/3) ≈ 3(1 + 2/81 − 4/6561) ≈ 3.07.", "trap": "a = 25 is a perfect square, not a perfect cube! Always match a to the root index."}, {"id": 6, "ch": 1, "type": "mcq", "q": "In the lecture problem to approximate √40 = (36 + 4)^(1/2) = 6(1 + 1/9)^(1/2), what is the 3-term binomial approximation?", "opts": ["≈ 6.324", "≈ 6.000", "≈ 6.667", "≈ 6.111"], "ans": 0, "sol": "6[1 + (1/2)(1/9) + ((1/2)(−1/2)/2)(1/81)] = 6[1 + 1/18 − 1/648] = 6 + 1/3 − 1/108 ≈ 6.324. (Exact √40 ≈ 6.32456.)", "trap": "Verification note (p.4): the denominator is 36 (so 4/36 = 1/9), not 26."}, {"id": 7, "ch": 1, "type": "mcq", "q": "If a binomial series has n = −6 and x = −3/4 (Final 2025 style), what is its sum (1 + x)^n?", "opts": ["4096", "1024", "1/4096", "−4096"], "ans": 0, "sol": "(1 − 3/4)^(−6) = (1/4)^(−6) = 4⁶ = 4096.", "trap": "A negative exponent flips the fraction 1/4 into 4 before raising to the 6th power."}, {"id": 8, "ch": 1, "type": "tf", "q": "For |x| < 1, the expansion of (1 + x)^n terminates after n + 1 terms when n is a negative integer.", "opts": ["True", "False"], "ans": 1, "sol": "False. The expansion terminates after n + 1 terms ONLY when n is a non-negative integer (0, 1, 2, ...). For negative or fractional n it is an infinite series.", "trap": "Only positive integers (and 0) produce finite polynomials."}, {"id": 9, "ch": 1, "type": "tf", "q": "The infinite binomial series with n = −1/2 and x = −1 diverges because |x| = 1 violates the convergence condition.", "opts": ["True", "False"], "ans": 0, "sol": "True. At x = −1, (1 + x)^(−1/2) = 1/√0 is undefined and the series diverges.", "trap": "Never plug x = −1 into a negative-exponent binomial expansion."}, {"id": 10, "ch": 1, "type": "tf", "q": "To approximate ⁷√100 using the binomial theorem, choosing a = 128 and b = −28 gives |b/a| = 7/32 < 1.", "opts": ["True", "False"], "ans": 0, "sol": "True. Since 2⁷ = 128 is the closest 7th power to 100, b = 100 − 128 = −28, so |b/a| = 28/128 = 7/32 = 0.21875 < 1, giving ⁷√100 ≈ 1.93.", "trap": "b can be negative! Taking the nearest power (even above the target) gives smaller |b/a|."}, {"id": 11, "ch": 2, "type": "mcq", "q": "What is the FIRST required step before decomposing a rational function P(x)/Q(x) into partial fractions?", "opts": ["Ensure deg(P) < deg(Q) (use long division if not)", "Factor the numerator P(x) completely", "Set x = 0 immediately", "Differentiate both P(x) and Q(x)"], "ans": 0, "sol": "Partial fractions apply only to proper rational functions where deg(P) < deg(Q). If deg(P) ≥ deg(Q), perform polynomial long division first.", "trap": "Skipping long division when deg(P) ≥ deg(Q) gives wrong constants every time."}, {"id": 12, "ch": 2, "type": "mcq", "q": "Which partial fraction template corresponds to a repeated linear factor (x − a)³ in the denominator?", "opts": ["A/(x−a) + B/(x−a)² + C/(x−a)³", "A/(x−a)³", "(Ax² + Bx + C)/(x−a)³", "A/(x−a) + (Bx + C)/(x−a)²"], "ans": 0, "sol": "A repeated linear factor of multiplicity k requires k separate fractions with powers 1, 2, ..., k and constant numerators.", "trap": "Do not put a linear numerator (Bx + C) over (x − a)²; the base factor is linear."}, {"id": 13, "ch": 2, "type": "mcq", "q": "A quadratic factor ax² + bx + c is irreducible over the real numbers when its discriminant Δ = b² − 4ac satisfies:", "opts": ["Δ < 0", "Δ > 0", "Δ = 0", "Δ ≥ 0"], "ans": 0, "sol": "When Δ < 0, the quadratic has no real roots and cannot be factored into real linear factors, so it requires a linear numerator (Bx + C).", "trap": "Always check Δ = b² − 4ac before calling a quadratic irreducible."}, {"id": 14, "ch": 2, "type": "mcq", "q": "Decompose 3 / (x² + 2x − 8) into partial fractions:", "opts": ["(1/2)/(x−2) − (1/2)/(x+4)", "(1/2)/(x+2) − (1/2)/(x−4)", "1/(x−2) − 1/(x+4)", "(3/2)/(x−2) + (3/2)/(x+4)"], "ans": 0, "sol": "x² + 2x − 8 = (x − 2)(x + 4). Setting 3 = A(x+4) + B(x−2): at x=2, 3=6A ⇒ A=1/2; at x=−4, 3=−6B ⇒ B=−1/2.", "trap": "Double-check the factor signs: (x − 2)(x + 4) = x² + 2x − 8."}, {"id": 15, "ch": 2, "type": "mcq", "q": "For (x³ + 4x² + 3)/(x² + 2x − 3), what is the polynomial quotient from long division before partial fractions?", "opts": ["x + 2", "x − 2", "x + 4", "x² + 2"], "ans": 0, "sol": "Dividing x³ + 4x² + 0x + 3 by x² + 2x − 3 gives quotient (x + 2) and remainder (−x + 9). Then (−x+9)/[(x+3)(x−1)] = −3/(x+3) + 2/(x−1).", "trap": "Include the missing 0x placeholder term during long division to avoid alignment errors."}, {"id": 16, "ch": 2, "type": "mcq", "q": "In the decomposition 4 / [(x + 2)x³] = A/(x+2) + B/x + C/x² + D/x³, what are the values of A and D?", "opts": ["A = −1/2, D = 2", "A = 1/2, D = 2", "A = −1/2, D = −2", "A = 2, D = −1/2"], "ans": 0, "sol": "Multiply by (x+2)x³: 4 = Ax³ + B(x+2)x² + C(x+2)x + D(x+2). At x = −2: 4 = −8A ⇒ A = −1/2. At x = 0: 4 = 2D ⇒ D = 2.", "trap": "Coefficient comparison is then used to find B = 1/2 and C = −1."}, {"id": 17, "ch": 2, "type": "mcq", "q": "What is the partial fraction numerator needed for the factor (x² + 2x + 3) in Quiz 2026?", "opts": ["Bx + C (irreducible quadratic, Δ = −8 < 0)", "B (constant only)", "Ax² + Bx + C", "Cannot be used in partial fractions"], "ans": 0, "sol": "For x² + 2x + 3, Δ = 2² − 4(1)(3) = −8 < 0, so it is irreducible over ℝ and requires a linear numerator Bx + C. Full answer: 2/(x+1) + (x+3)/(x²+2x+3).", "trap": "Never guess that x² + 2x + 3 factors over ℝ without checking Δ."}, {"id": 18, "ch": 2, "type": "tf", "q": "When deg(P) = deg(Q), you can decompose P(x)/Q(x) directly without performing long division.", "opts": ["True", "False"], "ans": 1, "sol": "False. Long division is required whenever deg(P) ≥ deg(Q), including when the degrees are equal (which produces a constant quotient term).", "trap": "Equal degrees still count as an improper rational function!"}, {"id": 19, "ch": 2, "type": "tf", "q": "The quadratic factor x² − 4 is irreducible over the real numbers.", "opts": ["True", "False"], "ans": 1, "sol": "False. Δ = 0² − 4(1)(−4) = 16 > 0, and x² − 4 = (x − 2)(x + 2) factors into two distinct real linear factors.", "trap": "x² + 4 is irreducible, whereas x² − 4 is a difference of squares."}, {"id": 20, "ch": 2, "type": "tf", "q": "The decomposition of (4x + 5)/[(x−1)(x+2)] is (4/3)/(x−1) + (11/3)/(x+2)?", "opts": ["True", "False"], "ans": 1, "sol": "False. Set (4x + 5)/[(x−1)(x+2)] = A/(x−1) + B/(x+2). At x = 1: A = (4+5)/3 = 3. At x = −2: B = (−8+5)/(−3) = 1. The correct decomposition is 3/(x−1) + 1/(x+2).", "trap": "Always verify partial fraction constants by testing a quick value like x = 1 or x = 0."}, {"id": 21, "ch": 3, "type": "mcq", "q": "By the telescoping (difference) method, what is ∑_{r=1}^{n} [φ(r+1) − φ(r)]?", "opts": ["φ(n+1) − φ(1)", "φ(n) − φ(1)", "φ(n+1) + φ(1)", "n·φ(n)"], "ans": 0, "sol": "All intermediate terms cancel pairwise: [φ(2)−φ(1)] + [φ(3)−φ(2)] + ⋯ + [φ(n+1)−φ(n)] = φ(n+1) − φ(1).", "trap": "Watch the upper limit index: it is φ(n + 1), NOT φ(n)."}, {"id": 22, "ch": 3, "type": "mcq", "q": "What is the exact closed form of the consecutive product sum ∑_{r=1}^{n} r(r + 1)?", "opts": ["n(n+1)(n+2)/3", "n(n+1)(n+2)/2", "n(n+1)(2n+1)/6", "n(n+1)/2"], "ans": 0, "sol": "Writing r(r+1) = [r(r+1)(r+2) − (r−1)r(r+1)]/3 makes the series telescope to n(n+1)(n+2)/3. Quick check n=2: 2+6=8; (2·3·4)/3=8 ✓.", "trap": "Divide by 3 (number of factors in the lifted product), not by 2."}, {"id": 23, "ch": 3, "type": "mcq", "q": "What is the sum of the telescoping series ∑_{r=1}^{n} 1 / [r(r + 1)]?", "opts": ["1 − 1/(n+1)", "1 − 1/n", "1/(n+1)", "n/(n+1)²"], "ans": 0, "sol": "1/[r(r+1)] = 1/r − 1/(r+1), which telescopes to 1 − 1/(n+1) = n/(n+1). As n → ∞, the sum converges to 1.", "trap": "Always check with n = 1: 1/(1·2) = 1/2, and 1 − 1/2 = 1/2 ✓."}, {"id": 24, "ch": 3, "type": "mcq", "q": "What is the exact value of ∑_{r=1}^{n} r · r!?", "opts": ["(n+1)! − 1", "n! − 1", "(n+1)! + 1", "n · (n+1)!"], "ans": 0, "sol": "Since r·r! = ((r+1) − 1)r! = (r+1)! − r!, the series telescopes directly to (n+1)! − 1! = (n+1)! − 1.", "trap": "Remember 1! = 1 (not 0), so the subtracted tail is −1."}, {"id": 25, "ch": 3, "type": "mcq", "q": "Which formula correctly gives the sum of cubes ∑_{r=1}^{n} r³?", "opts": ["[n(n+1)/2]²", "n(n+1)(2n+1)/6", "n²(n+1)/2", "n(n+1)(n+2)/4"], "ans": 0, "sol": "∑ r³ = [∑ r]² = [n(n+1)/2]². Check n=3: 1 + 8 + 27 = 36; (3·4/2)² = 6² = 36 ✓.", "trap": "Do not forget to square the whole fraction n(n+1)/2, including the denominator 2."}, {"id": 26, "ch": 3, "type": "mcq", "q": "In the arithmetico-geometric series S_n = 3 + 5x + 7x² + ⋯ + (2n+1)x^(n−1) (x ≠ 1), which key step isolates S_n?", "opts": ["Compute (1 − x)S_n = S_n − xS_n", "Take the derivative of S_n twice", "Square both sides of S_n", "Divide S_n by n"], "ans": 0, "sol": "Multiplying by the common ratio x and subtracting S_n − xS_n turns the middle terms into a simple geometric series with common difference d = 2.", "trap": "Verification note (p.8): remember the factor 2x in 2x(1 − x^(n−1))/(1 − x)² — don't drop the x!"}, {"id": 27, "ch": 3, "type": "mcq", "q": "What is the sum of the power series ∑_{r=1}^{n} r(r+1)(r+2)?", "opts": ["n(n+1)(n+2)(n+3)/4", "n(n+1)(n+2)(n+3)/3", "n(n+1)(n+2)/4", "n(n+1)(n+2)(n+3)/6"], "ans": 0, "sol": "Lift the product by one factor to r(r+1)(r+2)(r+3) and divide by 4. Check n=1: 1·2·3 = 6; (1·2·3·4)/4 = 6 ✓.", "trap": "Always divide by the new number of factors (here 4)."}, {"id": 28, "ch": 3, "type": "tf", "q": "For a standard power sum ∑_{r=1}^{n} r², the formula is n(n+1)(2n+1)/6.", "opts": ["True", "False"], "ans": 0, "sol": "True. Quick check n = 3: 1 + 4 + 9 = 14; (3·4·7)/6 = 84/6 = 14 ✓.", "trap": "Keep this distinct from ∑r(r+1) = n(n+1)(n+2)/3."}, {"id": 29, "ch": 3, "type": "tf", "q": "To check any closed-form sum formula S_n on an exam, plugging in n = 1 and n = 2 is an effective sanity check.", "opts": ["True", "False"], "ans": 0, "sol": "True. Verifying n = 1 and n = 2 catches almost every sign error or missing coefficient (like the p.5 handwritten note where the coefficient of ∑r is −2, not −3).", "trap": "A 10-second check at n = 1, 2 can save full marks on series questions."}, {"id": 30, "ch": 3, "type": "tf", "q": "For the series 1 + 5(1/2) + 9(1/2)² + ⋯ to n terms, the closed form approaches 10 as n → ∞.", "opts": ["True", "False"], "ans": 0, "sol": "True. The exact sum is 10 − (8n + 10)(1/2)^n. As n → ∞, (8n + 10)(1/2)^n → 0, so the sum approaches 10.", "trap": "Remember the n-term formula still contains the decaying (1/2)^n tail."}, {"id": 31, "ch": 4, "type": "mcq", "q": "By the General Term (Divergence) Test, if lim_{n→∞} a_n ≠ 0, then the series ∑ a_n:", "opts": ["Definitely diverges", "Definitely converges", "May converge or diverge", "Converges conditionally"], "ans": 0, "sol": "If the terms do not approach zero, the series cannot converge — it definitely diverges. However, lim a_n = 0 does NOT guarantee convergence!", "trap": "Converse trap (sheet 2 p.10): lim a_n = 0 is necessary, NOT sufficient (counterexample: harmonic series ∑ 1/n)."}, {"id": 32, "ch": 4, "type": "mcq", "q": "The p-series ∑_{n=1}^{∞} 1 / n^k converges if and only if:", "opts": ["k > 1", "k ≥ 1", "k > 0", "k < 1"], "ans": 0, "sol": "A p-series converges strictly when k > 1 and diverges when k ≤ 1 (including the harmonic series at k = 1).", "trap": "At k = 1, ∑ 1/n diverges — strict inequality k > 1!"}, {"id": 33, "ch": 4, "type": "mcq", "q": "In D'Alembert's Ratio Test, let L = lim_{n→∞} |a_{n+1}/a_n|. When is the test INCONCLUSIVE?", "opts": ["L = 1", "L = 0", "L < 1", "L > 1"], "ans": 0, "sol": "Ratio Test: L < 1 ⇒ converges absolutely; L > 1 ⇒ diverges; L = 1 ⇒ inconclusive (try another test like Comparison or p-series).", "trap": "Never conclude convergence or divergence from L = 1."}, {"id": 34, "ch": 4, "type": "mcq", "q": "What is the radius of convergence R of the power series ∑_{n=1}^{∞} (n x^n) / 4^n?", "opts": ["R = 4", "R = 1/4", "R = ∞", "R = 1"], "ans": 0, "sol": "Using Ratio Test: lim |((n+1)x^(n+1)/4^(n+1)) / (nx^n/4^n)| = |x|/4 < 1 ⇒ |x| < 4, so R = 4.", "trap": "Do not invert 4 to 1/4; |x|/4 < 1 gives |x| < 4."}, {"id": 35, "ch": 4, "type": "mcq", "q": "What is the radius of convergence R of ∑_{n=0}^{∞} x^n / n!?", "opts": ["R = ∞", "R = 0", "R = 1", "R = e"], "ans": 0, "sol": "Ratio Test gives lim |x|/(n+1) = 0 < 1 for ALL real x, so the series converges everywhere (R = ∞).", "trap": "Factorials grow faster than any exponential, forcing L = 0."}, {"id": 36, "ch": 4, "type": "mcq", "q": "For the alternating series ∑ (−1)^n x^n / [3^n (n+1)], what is the interval of convergence?", "opts": ["(−3, 3]", "[−3, 3]", "(−3, 3)", "[−3, 3)"], "ans": 0, "sol": "Ratio Test gives |x|/3 < 1 ⇒ R = 3. At x = 3: ∑ (−1)^n/(n+1) converges by Leibniz. At x = −3: ∑ 1/(n+1) diverges (harmonic). Hence (−3, 3].", "trap": "Always test BOTH endpoints separately when asked for the interval of convergence."}, {"id": 37, "ch": 4, "type": "mcq", "q": "Which classification describes the series ∑_{n=1}^{∞} (−1)^n 3^n / n³ (sheet 1 p.9 verification)?", "opts": ["Divergent", "Conditionally convergent", "Absolutely convergent", "Geometric convergent"], "ans": 0, "sol": "Since 3^n grows much faster than n³, lim |a_n| = lim 3^n/n³ = ∞ ≠ 0. By the General Term Test, it diverges immediately!", "trap": "Verification fix (sheet 1 p.9): conditional convergence requires BOTH ∑|a_n| divergent AND ∑a_n convergent."}, {"id": 38, "ch": 4, "type": "tf", "q": "If a positive-term series has decreasing terms and lim_{n→∞} a_n = 0, it MUST converge.", "opts": ["True", "False"], "ans": 1, "sol": "False! That is the exact trap flagged in sheet 2 p.10. Counterexample: the harmonic series ∑ 1/n has decreasing positive terms with lim 1/n = 0, yet it DIVERGES.", "trap": "Decreasing + lim a_n = 0 implies convergence ONLY for ALTERNATING series (Leibniz Test)."}, {"id": 39, "ch": 4, "type": "tf", "q": "In Cauchy's Root Test, L = lim_{n→∞} (|a_n|)^(1/n) < 1 implies the series converges absolutely.", "opts": ["True", "False"], "ans": 0, "sol": "True. Root Test shares the same thresholds as Ratio Test: L < 1 conv., L > 1 div., L = 1 inconclusive.", "trap": "Best used when the entire general term is raised to the power n."}, {"id": 40, "ch": 4, "type": "tf", "q": "The geometric series ∑_{n=0}^{∞} r^n converges if and only if |r| < 1.", "opts": ["True", "False"], "ans": 0, "sol": "True. When |r| < 1, its sum is a/(1−r). For |r| ≥ 1, the terms do not approach 0 and the series diverges.", "trap": "Check |r| = 1 carefully: both r = 1 and r = −1 diverge."}, {"id": 41, "ch": 5, "type": "mcq", "q": "A linear system AX = B with n unknowns has a UNIQUE solution if and only if:", "opts": ["rank(A) = rank([A|B]) = n", "rank(A) = rank([A|B]) < n", "rank(A) < rank([A|B])", "det(A) = 0"], "ans": 0, "sol": "By Rouché–Capelli rank theorem: Unique iff r(A) = r([A|B]) = n; Infinite iff r(A) = r([A|B]) < n; Inconsistent (no solution) iff r(A) < r([A|B]).", "trap": "Compare rank(A) with both rank([A|B]) and the number of variables n."}, {"id": 42, "ch": 5, "type": "mcq", "q": "If row reduction produces a row [0  0  0 | 5], what does this indicate about the system?", "opts": ["No solution (inconsistent)", "Infinite solutions", "Unique solution with x₃ = 5", "Free variable x₃"], "ans": 0, "sol": "The row represents the contradiction 0 = 5, so rank([A|B]) > rank(A) and the system has no solution.", "trap": "A zero row [0 0 0 | 0] means dependent/possible infinite solutions; [0 0 0 | k≠0] means NO solution."}, {"id": 43, "ch": 5, "type": "mcq", "q": "What is the main difference between Gaussian Elimination and Gauss–Jordan Elimination?", "opts": ["Gauss–Jordan eliminates both below AND above each pivot (RREF)", "Gauss–Jordan does not allow row swaps", "Gaussian Elimination works only for 2×2 systems", "Gauss–Jordan cannot detect inconsistent systems"], "ans": 0, "sol": "Gaussian elimination creates Row Echelon Form (zeros below pivots) followed by back-substitution. Gauss–Jordan creates Reduced Row Echelon Form (zeros above and below pivots = 1), reading solutions directly.", "trap": "In Gauss–Jordan, each pivot must be normalized to 1."}, {"id": 44, "ch": 5, "type": "mcq", "q": "In parameter system P1, the last augmented row is [0  0  |λ|−2  |  λ²−3λ+2]. For which λ is there NO solution?", "opts": ["λ = −2", "λ = 2", "λ = 1", "λ = 3"], "ans": 0, "sol": "Factor RHS: λ² − 3λ + 2 = (λ−2)(λ−1). At λ = −2: |λ|−2 = 0 while RHS = 4 + 6 + 2 = 12 ≠ 0 ⇒ [0 0 0 | 12] ⇒ No solution.", "trap": "At λ = 2, BOTH sides are 0 ⇒ infinite solutions; at λ ≠ ±2 ⇒ unique solution."}, {"id": 45, "ch": 5, "type": "mcq", "q": "In parameter system P3 (PDF p.16 verification), the last row reduces to [0  0  λ−3  |  μ−10]. The system has a UNIQUE solution iff:", "opts": ["λ ≠ 3 (for ANY μ)", "λ ≠ 3 and μ ≠ 10", "λ = 3 and μ = 10", "λ = 3 and μ ≠ 10"], "ans": 0, "sol": "A unique solution requires the pivot λ − 3 ≠ 0. The value of μ on the RHS does not affect uniqueness when λ ≠ 3!", "trap": "Verification fix (p.16): don't add μ ≠ 10 to the unique-solution condition."}, {"id": 46, "ch": 5, "type": "mcq", "q": "In a 4-variable system where rank(A) = rank([A|B]) = 2, how many free parameters are in the general solution?", "opts": ["2", "1", "3", "4"], "ans": 0, "sol": "Number of free parameters = n − rank(A) = 4 − 2 = 2 (as in Ch 5 Ex3 with x₂ = s, x₃ = t).", "trap": "Subtract rank from the number of UNKNOWNS, not the number of rows."}, {"id": 47, "ch": 5, "type": "mcq", "q": "Which of the following is NOT a valid elementary row operation?", "opts": ["Adding a nonzero constant to every entry in a row", "Swapping two rows", "Multiplying a row by a nonzero scalar", "Adding a multiple of one row to another row"], "ans": 0, "sol": "Adding a constant shifts the linear equation and destroys equivalence. Only swap, nonzero scaling, and row replacement preserve solutions.", "trap": "Always check that row scaling uses a NONZERO scalar."}, {"id": 48, "ch": 5, "type": "tf", "q": "A homogeneous system AX = 0 can never be inconsistent (it always has at least the trivial solution X = 0).", "opts": ["True", "False"], "ans": 0, "sol": "True. Since B = 0, rank([A|0]) = rank(A) always. It has either the unique trivial solution or infinitely many solutions.", "trap": "AX = 0 always has X = 0 as a solution."}, {"id": 49, "ch": 5, "type": "tf", "q": "In parameter system P2 (p.13–14 verification), replacing R₃ with R₂ + R₃ (instead of −R₂ + R₃) correctly eliminates the second entry.", "opts": ["True", "False"], "ans": 0, "sol": "True. Using R₂ + R₃ fixes the handwritten sign error and yields: unique for λ ≠ 1, −2; infinite for λ = 1; none for λ = −2.", "trap": "Re-check signs carefully every time you add or subtract rows."}, {"id": 50, "ch": 5, "type": "tf", "q": "For a system with last row [0  0  λ−3  |  μ−6] (Q18), setting λ = 3 and μ = 6 gives infinitely many solutions.", "opts": ["True", "False"], "ans": 0, "sol": "True. At λ = 3, μ = 6, the last row becomes [0 0 0 | 0], so rank(A) = rank([A|B]) < n ⇒ infinite solutions.", "trap": "If λ = 3 and μ ≠ 6, it becomes [0 0 0 | ≠0] ⇒ no solution."}, {"id": 51, "ch": 6, "type": "mcq", "q": "For the intercept form x/a + y/b = 1 of line 5x − 2y + 8 = 0 (Q5), what are the intercepts (a, b)?", "opts": ["a = −8/5, b = 4", "a = 8/5, b = −4", "a = 5/2, b = 4", "a = −4, b = 8/5"], "ans": 0, "sol": "Rearrange: 5x − 2y = −8. Divide by −8: x/(−8/5) + y/4 = 1. So x-intercept a = −8/5 and y-intercept b = 4.", "trap": "Divide by the RHS constant (−8), keeping the negative sign attached to x's denominator."}, {"id": 52, "ch": 6, "type": "mcq", "q": "What is the perpendicular distance from point (x₀, y₀) to the line Ax + By + C = 0?", "opts": ["|Ax₀ + By₀ + C| / √(A² + B²)", "|Ax₀ + By₀ + C| / (A + B)", "(Ax₀ + By₀) / √(A² + B²)", "|C| / √(A² + B²)"], "ans": 0, "sol": "The perpendicular distance formula is d = |Ax₀ + By₀ + C| / √(A² + B²). For Q15, the altitude h = 12/5.", "trap": "Make sure C is on the SAME side as Ax + By before plugging in!"}, {"id": 53, "ch": 6, "type": "mcq", "q": "When converting Ax + By + C = 0 into the Normal Form x cos ω + y sin ω − p = 0, how is the sign of ±√(A²+B²) chosen?", "opts": ["Match the sign of B (if B = 0, match A) so p ≥ 0", "Always positive", "Always negative", "Opposite to C always"], "ans": 0, "sol": "Standard lecture rule: divide by ±√(A²+B²) matching the sign of −C so that p ≥ 0 (the perpendicular distance from the origin is non-negative). Check lecture convention for sin ω = B/±√(A²+B²) when C = 0.", "trap": "Remember p is the non-negative perpendicular distance from the origin."}, {"id": 54, "ch": 6, "type": "mcq", "q": "How do you identify the ACUTE angle bisector between two intersecting lines L₁ = 0 and L₂ = 0?", "opts": ["Find angle θ between the bisector and L₁; acute iff θ < 45°", "Always pick the + sign in d₁ = ±d₂", "Always pick the − sign in d₁ = ±d₂", "Take the bisector with the smaller y-intercept"], "ans": 0, "sol": "The two bisectors satisfy d₁ = ±d₂ (perpendicular to each other). Compute tan θ between one bisector and L₁: if θ < 45° (|tan θ| < 1), it bisects the acute angle; if θ > 45°, it bisects the obtuse angle.", "trap": "Never guess acute vs. obtuse solely from the + or − sign without checking θ < 45°."}, {"id": 55, "ch": 6, "type": "mcq", "q": "What is the area of triangle ABC given vertices (x₁,y₁), (x₂,y₂), (x₃,y₃)?", "opts": ["(1/2) |det[[x₁,y₁,1],[x₂,y₂,1],[x₃,y₃,1]]|", "|det[[x₁,y₁,1],[x₂,y₂,1],[x₃,y₃,1]]|", "(1/3) |det[[x₁,y₁,1],[x₂,y₂,1],[x₃,y₃,1]]|", "det[[x₁,y₁],[x₂,y₂]]"], "ans": 0, "sol": "Area = (1/2) |det|. Don't forget both the 1/2 factor AND the absolute value! (Verification note p.4–5: (a) 23/2 not 13/2; (b) 65 because the handwritten notes forgot 1/2.)", "trap": "Forgetting the 1/2 factor doubles the triangle area (classic exam mistake)."}, {"id": 56, "ch": 6, "type": "mcq", "q": "Three points (x₁,y₁), (x₂,y₂), (x₃,y₃) are collinear if and only if the triangle determinant equals:", "opts": ["0", "1", "1/2", "−1"], "ans": 0, "sol": "Collinear points enclose zero area, so det[[x₁,y₁,1],[x₂,y₂,1],[x₃,y₃,1]] = 0. In Q20, Area = 14 ≠ 0, so the points are NOT collinear.", "trap": "Even a small nonzero area like 1/2 proves the points are NOT collinear."}, {"id": 57, "ch": 6, "type": "mcq", "q": "For two lines with slopes m₁ and m₂, what is the condition that they are perpendicular (non-vertical)?", "opts": ["m₁ · m₂ = −1", "m₁ · m₂ = 1", "m₁ = m₂", "m₁ + m₂ = 0"], "ans": 0, "sol": "Non-vertical perpendicular lines satisfy m₁·m₂ = −1 (negative reciprocals). Parallel lines satisfy m₁ = m₂.", "trap": "Check slopes before comparing: for Ax + By + C = 0, m = −A/B."}, {"id": 58, "ch": 6, "type": "tf", "q": "The two angle bisectors between any two intersecting straight lines are always perpendicular to each other.", "opts": ["True", "False"], "ans": 0, "sol": "True. Since adjacent supplementary angles sum to 180°, half of each sums to 90° (e.g., Q15: 7x+y−6=0 and x−7y+8=0 have slopes −7 and 1/7, product = −1).", "trap": "Quick check on any exam: verify m₁·m₂ = −1 for your two bisectors!"}, {"id": 59, "ch": 6, "type": "tf", "q": "For the general line 5x − 2y + 8 = 0, the slope is m = 5/2 and y-intercept is b = 4.", "opts": ["True", "False"], "ans": 0, "sol": "True. Solve for y: 2y = 5x + 8 ⇒ y = (5/2)x + 4, so m = 5/2 and b = 4.", "trap": "Watch the negative sign on −2y when isolating y."}, {"id": 60, "ch": 6, "type": "tf", "q": "If the signed area determinant is negative, the triangle does not exist.", "opts": ["True", "False"], "ans": 1, "sol": "False. A negative determinant simply means the vertices are ordered clockwise instead of counterclockwise. Take the absolute value to get the positive geometric area.", "trap": "Always wrap the determinant in absolute value bars."}, {"id": 61, "ch": 7, "type": "mcq", "q": "For the general circle x² + y² + Dx + Ey + F = 0, what are its center C and radius r?", "opts": ["C(−D/2, −E/2), r = ½√(D² + E² − 4F)", "C(D/2, E/2), r = ½√(D² + E² + 4F)", "C(−D, −E), r = √(D² + E² − F)", "C(−D/2, −E/2), r = √(D² + E² − 4F)"], "ans": 0, "sol": "Completing the square gives (x + D/2)² + (y + E/2)² = (D² + E² − 4F)/4. Thus C = (−D/2, −E/2) and r = (1/2)√(D² + E² − 4F).", "trap": "Remember the 1/2 outside the square root AND the condition D² + E² − 4F > 0 for a real circle."}, {"id": 62, "ch": 7, "type": "mcq", "q": "What are the center and radius of the circle x² + y² − 8x + 6y − 11 = 0 (Q6)?", "opts": ["C(4, −3), r = 6", "C(−4, 3), r = 6", "C(4, −3), r = 36", "C(4, 3), r = √14"], "ans": 0, "sol": "D = −8, E = 6, F = −11 ⇒ C = (4, −3) and r = ½√(64 + 36 + 44) = ½√144 = 6.", "trap": "Don't forget −4F = −4(−11) = +44 (double negative)."}, {"id": 63, "ch": 7, "type": "mcq", "q": "What is the radical axis equation of two circles C₁ = x²+y²+D₁x+E₁y+F₁ = 0 and C₂ = x²+y²+D₂x+E₂y+F₂ = 0?", "opts": ["(D₁−D₂)x + (E₁−E₂)y + (F₁−F₂) = 0", "(D₁−D₂)x + (E₁−E₂)x + (F₁−F₂) = 0", "x² + y² + (D₁−D₂)x = 0", "(D₁+D₂)x + (E₁+E₂)y = 0"], "ans": 0, "sol": "Subtracting C₁ − C₂ = 0 cancels x² and y² cleanly, leaving the linear radical axis (D₁−D₂)x + (E₁−E₂)y + (F₁−F₂) = 0.", "trap": "Verification fix (p.4): the second term is (E₁ − E₂)y, NOT (E₁ − E₂)x!"}, {"id": 64, "ch": 7, "type": "mcq", "q": "What is the general polar equation of a circle with center (ρ, α) and radius a?", "opts": ["r² + ρ² − 2rρ cos(θ − α) = a²", "r² + ρ² + 2rρ cos(θ − α) = a²", "r² − ρ² − 2rρ sin(θ − α) = a²", "r = 2a cos(θ + α)"], "ans": 0, "sol": "Directly from the Law of Cosines on the triangle formed by the pole O, center C(ρ, α), and point P(r, θ): r² + ρ² − 2rρ cos(θ − α) = a².", "trap": "Watch the minus sign before 2rρ cos(θ − α)!"}, {"id": 65, "ch": 7, "type": "mcq", "q": "If a polar circle with center (ρ, α) passes through the pole O, what is its radius a?", "opts": ["a = ρ", "a = |ρ sin α|", "a = |ρ cos α|", "a = 2ρ"], "ans": 0, "sol": "Distance from center C(ρ, α) to pole O(0, 0) is ρ, so a = ρ. The polar equation simplifies to r = 2a cos(θ − α).", "trap": "Do not confuse 'passes through the pole' (a = ρ) with 'touches the polar axis' (a = |ρ sin α|)."}, {"id": 66, "ch": 7, "type": "mcq", "q": "If a polar circle has center (6, π/3) and touches the POLAR AXIS (θ = 0), what is its radius a? (p.5, 7 fix)", "opts": ["3√3", "6", "3", "6√3"], "ans": 0, "sol": "The perpendicular distance from (ρ, α) to the polar axis is a = |ρ sin α| = 6 sin(π/3) = 6·(√3/2) = 3√3.", "trap": "Verification fix (p.5, 7): the handwritten notes wrote a = 6, which would pass through the pole instead of touching the polar axis!"}, {"id": 67, "ch": 7, "type": "mcq", "q": "For the polar circle r² − 8r cos(θ − 60°) = −7 (Q7), what are the center and radius?", "opts": ["C(4, 60°), a = 3", "C(8, 60°), a = 7", "C(4, 60°), a = √7", "C(4, −60°), a = 3"], "ans": 0, "sol": "Match −2rρ cos(θ−α) = −8r cos(θ−60°) ⇒ ρ = 4, α = 60°. Then a² − ρ² = −7 ⇒ a² = 16 − 7 = 9 ⇒ a = 3.", "trap": "Move ρ² carefully: r² − 2rρ cos(θ−α) = a² − ρ², NOT a² + ρ²."}, {"id": 68, "ch": 7, "type": "tf", "q": "The equation of a circle having endpoints of a diameter at (x₁, y₁) and (x₂, y₂) is (x−x₁)(x−x₂) + (y−y₁)(y−y₂) = 0.", "opts": ["True", "False"], "ans": 0, "sol": "True. By Thales' theorem, any point (x, y) on the circle forms a right angle with the diameter endpoints, so the dot product of the two vectors equals 0.", "trap": "This saves time vs. computing the midpoint and radius separately."}, {"id": 69, "ch": 7, "type": "tf", "q": "If a circle touches the polar axis, its radius equals |ρ cos α|.", "opts": ["True", "False"], "ans": 1, "sol": "False. The polar axis is the positive x-axis (y = 0), so the perpendicular distance from (ρ, α) to it is |y| = |ρ sin α|.", "trap": "sin α is vertical distance (to polar axis); cos α is horizontal distance (to θ = π/2)."}, {"id": 70, "ch": 7, "type": "tf", "q": "To represent a real (non-degenerate) circle, x² + y² + Dx + Ey + F = 0 must satisfy D² + E² − 4F > 0.", "opts": ["True", "False"], "ans": 0, "sol": "True. If = 0 it is a single point circle; if < 0 it is an imaginary circle with no real locus.", "trap": "Always ensure the coefficients of x² and y² are both 1 first!"}];
+const FORMULAS_TBL = [{"ch": "CH 1", "name": "Binomial Series", "eq": "(1+x)^n = 1 + nx + n(n−1)/2! x² + ⋯", "cond": "|x| < 1 (for n ∉ ℤ≥0)"}, {"ch": "CH 1", "name": "General Root Form", "eq": "(a+b)^n = a^n (1 + b/a)^n", "cond": "a ≠ 0, |b/a| < 1"}, {"ch": "CH 1", "name": "Special Cases", "eq": "(1±x)^−1 = 1∓x+x²∓⋯ | (1+x)^−2 = 1−2x+3x²−⋯", "cond": "|x| < 1"}, {"ch": "CH 2", "name": "Proper Fraction Rule", "eq": "deg(P) < deg(Q) (else Long Division)", "cond": "Required first step"}, {"ch": "CH 2", "name": "Irreducible Quadratic", "eq": "(Bx + C)/(ax² + bx + c)", "cond": "Δ = b² − 4ac < 0"}, {"ch": "CH 3", "name": "Telescoping Sum", "eq": "∑_{r=1}^n [φ(r+1) − φ(r)] = φ(n+1) − φ(1)", "cond": "Check n = 1, 2"}, {"ch": "CH 3", "name": "Power Sums", "eq": "∑r = n(n+1)/2 | ∑r² = n(n+1)(2n+1)/6 | ∑r³ = [n(n+1)/2]²", "cond": "r from 1 to n"}, {"ch": "CH 3", "name": "Product & Factorial", "eq": "∑r(r+1) = n(n+1)(n+2)/3 | ∑r·r! = (n+1)! − 1", "cond": "r from 1 to n"}, {"ch": "CH 4", "name": "p-Series & Geometric", "eq": "∑1/n^k conv. ⇔ k > 1 | ∑r^n conv. ⇔ |r| < 1", "cond": "Diverges at k=1, |r|=1"}, {"ch": "CH 4", "name": "Ratio & Root Tests", "eq": "L = lim|a_{n+1}/a_n| or lim|a_n|^(1/n)", "cond": "L<1 conv | L>1 div | L=1 inc."}, {"ch": "CH 4", "name": "Leibniz Alternating", "eq": "∑(−1)^n a_n: a_n > 0, decreasing, lim a_n = 0", "cond": "Does NOT apply to + terms"}, {"ch": "CH 5", "name": "Rank Theorem (n vars)", "eq": "Unique: r(A)=r([A|B])=n | Inf: <n | None: r(A)<r([A|B])", "cond": "Gaussian / RREF"}, {"ch": "CH 6", "name": "Point-to-Line Distance", "eq": "d = |Ax₀ + By₀ + C| / √(A² + B²)", "cond": "C on same side"}, {"ch": "CH 6", "name": "Angle Bisectors", "eq": "d₁ = ±d₂ (check θ < 45° for acute)", "cond": "Bisectors always ⊥"}, {"ch": "CH 6", "name": "Triangle Area", "eq": "Area = ½ |det[[x₁,y₁,1],[x₂,y₂,1],[x₃,y₃,1]]|", "cond": "= 0 ⇔ collinear"}, {"ch": "CH 7", "name": "General Circle", "eq": "C(−D/2, −E/2), r = ½√(D² + E² − 4F)", "cond": "D² + E² − 4F > 0"}, {"ch": "CH 7", "name": "Radical Axis", "eq": "(D₁−D₂)x + (E₁−E₂)y + (F₁−F₂) = 0", "cond": "Subtract C₁ − C₂ = 0"}, {"ch": "CH 7", "name": "Polar Circle", "eq": "r² + ρ² − 2rρ cos(θ−α) = a²", "cond": "Pole: a=ρ | Axis: a=|ρ sin α|"}];
+const TRAPS_LIST = [{"ch": "CH 1", "title": "Binomial Convergence & Denom Check", "body": "Never apply the infinite formula if |x| ≥ 1 (e.g., x = −1 diverges). <b>Verification (p.4):</b> √40 uses denom 36 (not 26): 6(1+1/9)^(1/2) ≈ 6.324."}, {"ch": "CH 2", "title": "Long Division & Discriminant", "body": "Always do Long Division first when deg(P) ≥ deg(Q), including equal degrees. Always test Δ = b² − 4ac < 0 before assigning Bx + C."}, {"ch": "CH 3", "title": "Telescoping Tail & Handwritten Fixes", "body": "Upper limit is φ(n+1), not φ(n). <b>Verification (p.5):</b> coeff of ∑r is −2 (not −3). <b>(p.8):</b> keep 2x in 2x(1−x^(n−1))/(1−x)²."}, {"ch": "CH 4", "title": "Two Critical Series Traps", "body": "<b>(Sheet 2 p.10):</b> lim a_n = 0 + decreasing does NOT imply convergence for positive series (counterexample: ∑1/n). <b>(Sheet 1 p.9):</b> ∑(−1)^n 3^n/n³ diverges."}, {"ch": "CH 5", "title": "Row Sign & Parameter Uniqueness", "body": "<b>Verification (p.13–14):</b> use R₂+R₃ (not −R₂+R₃). <b>(p.16):</b> [0 0 λ−3 | μ−10] is unique iff λ ≠ 3 for ANY μ."}, {"ch": "CH 6", "title": "Missing 1/2 & Acute Bisector", "body": "<b>Verification (p.4–5):</b> Area (a) = 23/2 (not 13/2); (b) = 65 (notes forgot 1/2). Check θ < 45° to pick the acute bisector."}, {"ch": "CH 7", "title": "Radical Axis & Polar Tangency Fixes", "body": "<b>(p.4):</b> (E₁−E₂)y not x. <b>(p.5,7):</b> touches polar axis ⇒ a = |ρ sin α| (so (6,π/3) gives 3√3, not 6). <b>(p.6):</b> keep 2 in 2(4)(8)cos(−60°) ⇒ a=4√3."}];
+const FLASHCARDS = [{"ch": 1, "q": "Convergence condition for (1+x)^n (n ∉ ℤ≥0)?", "a": "|x| < 1"}, {"ch": 1, "q": "Expansion of (1−x)^(−1)?", "a": "1 + x + x² + x³ + ⋯ (all plus)"}, {"ch": 1, "q": "Expansion of (1+x)^(−2)?", "a": "1 − 2x + 3x² − 4x³ + ⋯"}, {"ch": 1, "q": "Formula to prepare √N for binomial approx.?", "a": "a^n(1 + b/a)^n with |b/a| < 1"}, {"ch": 1, "q": "Exact sum of n = −6, x = −3/4?", "a": "(1/4)^(−6) = 4⁶ = 4096"}, {"ch": 2, "q": "First step if deg(P) ≥ deg(Q)?", "a": "Polynomial Long Division"}, {"ch": 2, "q": "Template for repeated factor (x−a)³?", "a": "A/(x−a) + B/(x−a)² + C/(x−a)³"}, {"ch": 2, "q": "Condition for irreducible quadratic?", "a": "Δ = b² − 4ac < 0"}, {"ch": 2, "q": "Numerator over irreducible quadratic?", "a": "Bx + C (linear)"}, {"ch": 2, "q": "Fastest check for partial fraction constants?", "a": "Substitute x = 0 or a non-root value"}, {"ch": 3, "q": "∑ [φ(r+1) − φ(r)] from r=1 to n?", "a": "φ(n+1) − φ(1)"}, {"ch": 3, "q": "∑ r(r+1) from r=1 to n?", "a": "n(n+1)(n+2)/3"}, {"ch": 3, "q": "∑ 1/[r(r+1)] from r=1 to n?", "a": "1 − 1/(n+1)"}, {"ch": 3, "q": "∑ r·r! from r=1 to n?", "a": "(n+1)! − 1"}, {"ch": 3, "q": "∑ r³ from r=1 to n?", "a": "[n(n+1)/2]²"}, {"ch": 4, "q": "When does ∑ 1/n^k converge?", "a": "k > 1 (strictly)"}, {"ch": 4, "q": "Ratio Test inconclusive value?", "a": "L = 1"}, {"ch": 4, "q": "Does lim a_n = 0 prove ∑ a_n converges?", "a": "NO (e.g., harmonic ∑1/n diverges)"}, {"ch": 4, "q": "Conditional convergence definition?", "a": "∑|a_n| diverges AND ∑a_n converges"}, {"ch": 4, "q": "Radius of convergence of ∑ x^n / n!?", "a": "R = ∞ (all real x)"}, {"ch": 5, "q": "Rank condition for UNIQUE solution?", "a": "r(A) = r([A|B]) = n"}, {"ch": 5, "q": "Rank condition for NO solution?", "a": "r(A) < r([A|B]) (row [0…0 | k≠0])"}, {"ch": 5, "q": "Number of free parameters?", "a": "n − rank(A)"}, {"ch": 5, "q": "Difference between Gauss & Gauss–Jordan?", "a": "Gauss–Jordan zeros ABOVE & below pivots"}, {"ch": 5, "q": "Can AX = 0 have no solution?", "a": "Never (X = 0 always solves it)"}, {"ch": 6, "q": "Perpendicular distance from (x₀,y₀) to line?", "a": "|Ax₀ + By₀ + C| / √(A² + B²)"}, {"ch": 6, "q": "Two-intercept form of a line?", "a": "x/a + y/b = 1"}, {"ch": 6, "q": "Angle between acute bisector & line?", "a": "θ < 45° (|tan θ| < 1)"}, {"ch": 6, "q": "Triangle area via determinant?", "a": "(1/2) |det[xᵢ yᵢ 1]|"}, {"ch": 6, "q": "Collinearity condition for 3 points?", "a": "det[xᵢ yᵢ 1] = 0"}, {"ch": 7, "q": "Center & radius of x²+y²+Dx+Ey+F=0?", "a": "C(−D/2,−E/2), r=½√(D²+E²−4F)"}, {"ch": 7, "q": "Radical axis of C₁=0 and C₂=0?", "a": "(D₁−D₂)x + (E₁−E₂)y + (F₁−F₂) = 0"}, {"ch": 7, "q": "Polar circle equation?", "a": "r² + ρ² − 2rρ cos(θ−α) = a²"}, {"ch": 7, "q": "Polar circle through the pole O?", "a": "a = ρ ⇒ r = 2a cos(θ−α)"}, {"ch": 7, "q": "Polar circle touching polar axis?", "a": "a = |ρ sin α|"}];
+const GLOSSARY = [["Binomial Theorem", "نظرية ذات الحدين", "CH 1"], ["Convergence Condition", "شرط التقارب |x| < 1", "CH 1"], ["Infinite Series", "متسلسلة لا نهائية", "CH 1"], ["Partial Fractions", "الكسور الجزئية", "CH 2"], ["Proper Rational Function", "كسر جبري حقيقي (درجة البسط < المقام)", "CH 2"], ["Long Division", "القسمة المطوّلة", "CH 2"], ["Irreducible Quadratic", "تربيعية غير قابلة للتحليل (Δ < 0)", "CH 2"], ["Discriminant (Δ)", "المميّز b² − 4ac", "CH 2"], ["Telescoping Series", "المتسلسلة التلسكوبية (طريقة الفرق)", "CH 3"], ["Power Sum", "مجموع القوى (∑r, ∑r², ∑r³)", "CH 3"], ["Arithmetico-Geometric", "متسلسلة حسابية-هندسية", "CH 3"], ["p-Series", "متسلسلة p (تتقارب لـ k > 1)", "CH 4"], ["Harmonic Series", "المتسلسلة التوافقية ∑1/n (متباعدة)", "CH 4"], ["Ratio Test", "اختبار النسبة (دالمبير)", "CH 4"], ["Root Test", "اختبار الجذر (كوشي)", "CH 4"], ["Alternating Series", "متسلسلة متناوبة الإشارة (لايبنتز)", "CH 4"], ["Absolute Convergence", "تقارب مطلق", "CH 4"], ["Conditional Convergence", "تقارب مشروط", "CH 4"], ["Radius of Convergence (R)", "نصف قطر التقارب", "CH 4"], ["Augmented Matrix [A|B]", "المصفوفة الموسّعة", "CH 5"], ["Rank", "رتبة المصفوفة", "CH 5"], ["Row Echelon Form (REF)", "الصورة الدرجية", "CH 5"], ["Reduced Row Echelon (RREF)", "الصورة الدرجية المختزلة (جاوس-جوردان)", "CH 5"], ["Inconsistent System", "نظام متعارض (لا يوجد حل)", "CH 5"], ["Normal Form", "الصورة العمودية للخط المستقيم", "CH 6"], ["Angle Bisector", "منصّف الزاوية", "CH 6"], ["Collinear Points", "نقاط على استقامة واحدة", "CH 6"], ["Radical Axis", "المحور الجذري لدائرتين", "CH 7"]];
+
+const LS_KEY = 'math1_academy_state_v1';
+let state = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+if (!state.readPages) state.readPages = {};
+if (typeof state.lastCh !== 'number') state.lastCh = 0;
+if (typeof state.lastPage !== 'number') state.lastPage = 0;
+const saveState = () => localStorage.setItem(LS_KEY, JSON.stringify(state));
+
+// ==================== NAVIGATION ====================
+function showView(v) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  const target = document.getElementById('view-' + v);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('#desktop-nav [data-view], #mob-nav [data-view]').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === v);
+  });
+  document.getElementById('more-menu').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (v === 'study') renderStudy();
+  if (v === 'exam' && !examList.length) startExam();
+  if (v === 'home') renderHome();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+document.getElementById('btn-more').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('more-menu').classList.toggle('hidden');
+});
+document.addEventListener('click', () => document.getElementById('more-menu').classList.add('hidden'));
+document.getElementById('btn-open-sources').addEventListener('click', () => {
+  document.getElementById('more-menu').classList.add('hidden');
+  document.getElementById('sources-modal').classList.remove('hidden');
+});
+document.getElementById('btn-close-sources').addEventListener('click', () => document.getElementById('sources-modal').classList.add('hidden'));
+document.getElementById('sources-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'sources-modal') e.target.classList.add('hidden');
+});
+
+// ==================== HOME ====================
+function renderHome() {
+  const totalPages = CHAPTERS.reduce((s, c) => s + c.pages.length, 0);
+  const donePages = Object.keys(state.readPages).length;
+  const pct = Math.round((donePages / totalPages) * 100);
+  document.getElementById('home-prog-lbl').textContent = `${pct}% مكتمل (${donePages}/${totalPages} صفحة)`;
+  document.getElementById('home-prog-bar').style.width = pct + '%';
+
+  const resume = document.getElementById('resume-card');
+  if (donePages > 0 || state.lastCh > 0 || state.lastPage > 0) {
+    resume.classList.remove('hidden');
+    const c = CHAPTERS[state.lastCh];
+    document.getElementById('resume-text').textContent = `${c.code} — ${c.titleAr} • صفحة ${state.lastPage + 1}`;
+    document.getElementById('btn-resume').onclick = () => { curCh = state.lastCh; curPage = state.lastPage; showView('study'); };
+  }
+
+  document.getElementById('home-ch-grid').innerHTML = CHAPTERS.map((c, idx) => {
+    const cDone = c.pages.filter((_, pi) => state.readPages[`${c.id}-${pi}`]).length;
+    return `<button onclick="openChapter(${idx})" class="card p-4 text-right hover:border-sky-400/55 transition space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 ltr">${c.code}</span>
+        <span class="text-xl">${c.icon}</span>
+      </div>
+      <div>
+        <div class="font-extrabold text-sm text-white ltr text-left">${c.title}</div>
+        <div class="text-sm font-bold text-sky-200">${c.titleAr}</div>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">${c.summary}</p>
+      <div class="text-[11px] font-bold text-emerald-300">${cDone} / ${c.pages.length} صفحات مكتملة</div>
+    </button>`;
+  }).join('');
+}
+window.openChapter = (idx) => { curCh = idx; curPage = 0; showView('study'); };
+
+// ==================== STUDY ====================
+let curCh = state.lastCh || 0, curPage = state.lastPage || 0;
+function renderStudy() {
+  const c = CHAPTERS[curCh];
+  const p = c.pages[curPage];
+  state.lastCh = curCh; state.lastPage = curPage; saveState();
+
+  document.getElementById('study-ch-pills').innerHTML = CHAPTERS.map((ch, idx) =>
+    `<button onclick="openChapter(${idx})" class="btn-soft text-xs ${idx===curCh?'active':''}">${ch.code}</button>`
+  ).join('');
+  document.getElementById('study-ch-tag').textContent = `${c.code} • ${c.title} — ${c.titleAr}`;
+  document.getElementById('study-page-title').textContent = p.title;
+  document.getElementById('study-page-counter').textContent = `صفحة ${curPage + 1} من ${c.pages.length}`;
+  document.getElementById('study-content').innerHTML = p.html;
+  const key = `${c.id}-${curPage}`;
+  const mr = document.getElementById('btn-mark-read');
+  mr.textContent = state.readPages[key] ? '✓ مكتملة' : '✓ علّمها مكتملة';
+  mr.classList.toggle('active', !!state.readPages[key]);
+
+  document.getElementById('study-dots').innerHTML = c.pages.map((_, pi) =>
+    `<button onclick="curPage=${pi};renderStudy()" class="w-2.5 h-2.5 rounded-full ${pi===curPage?'bg-sky-400':'bg-slate-600'}"></button>`
+  ).join('');
+  document.getElementById('btn-prev-page').disabled = (curCh === 0 && curPage === 0);
+}
+window.markPageRead = () => {
+  const key = `${CHAPTERS[curCh].id}-${curPage}`;
+  state.readPages[key] = !state.readPages[key];
+  saveState(); renderStudy();
+};
+document.getElementById('btn-prev-page').addEventListener('click', () => {
+  if (curPage > 0) curPage--;
+  else if (curCh > 0) { curCh--; curPage = CHAPTERS[curCh].pages.length - 1; }
+  renderStudy();
+});
+document.getElementById('btn-next-page').addEventListener('click', () => {
+  if (curPage < CHAPTERS[curCh].pages.length - 1) curPage++;
+  else if (curCh < CHAPTERS.length - 1) { curCh++; curPage = 0; }
+  renderStudy();
+});
+
+// ==================== EXAM (Real Exam Mode default + Fisher-Yates + Timer) ====================
+let examList = [], examAnswers = {}, examIdx = 0, examSubmitted = false, timerSec = 5400, timerId = null;
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function startExam() {
+  const f = document.getElementById('exam-ch-filter').value;
+  const base = f === 'all' ? QUESTIONS : QUESTIONS.filter(q => String(q.ch) === f);
+  examList = shuffle(base).map(q => {
+    if (q.type === 'tf') return { ...q, dispOpts: q.opts.map((t, idx) => ({ t, ok: idx === q.ans })) };
+    return { ...q, dispOpts: shuffle(q.opts.map((t, idx) => ({ t, ok: idx === q.ans }))) };
+  });
+  examAnswers = {}; examIdx = 0; examSubmitted = false;
+  timerSec = f === 'all' ? 5400 : 900;
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    if (examSubmitted) return;
+    if (timerSec > 0) timerSec--;
+    const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    document.getElementById('exam-timer').textContent = `${m}:${s}`;
+  }, 1000);
+  document.getElementById('exam-result-banner').classList.add('hidden');
+  renderExam();
+}
+function renderExam() {
+  if (!examList.length) return;
+  const q = examList[examIdx];
+  const realMode = document.getElementById('exam-real-mode').checked;
+  const answeredCount = Object.keys(examAnswers).length;
+  document.getElementById('exam-progress-lbl').textContent = `تم حل ${answeredCount} من ${examList.length}`;
+  document.getElementById('q-meta').textContent = `CH ${q.ch} • ${q.type === 'tf' ? 'True / False' : 'MCQ'}`;
+  document.getElementById('q-num-lbl').textContent = `سؤال ${examIdx + 1} من ${examList.length}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const picked = examAnswers[examIdx];
+  const reveal = examSubmitted || (!realMode && picked !== undefined);
+
+  document.getElementById('q-opts').innerHTML = q.dispOpts.map((o, oi) => {
+    let cls = 'w-full text-left ltr p-3 rounded-xl border text-sm transition ';
+    if (reveal) {
+      if (o.ok) cls += 'border-emerald-400 bg-emerald-500/15 text-emerald-100 font-bold';
+      else if (picked === oi) cls += 'border-rose-400 bg-rose-500/15 text-rose-100';
+      else cls += 'border-slate-700 bg-slate-900/50 text-slate-400';
+    } else {
+      cls += picked === oi ? 'border-sky-400 bg-sky-500/20 text-white font-bold' : 'border-slate-700 bg-slate-900/60 text-slate-200 hover:border-sky-400/50';
+    }
+    return `<button class="${cls}" onclick="pickOpt(${oi})">${String.fromCharCode(65+oi)}. ${o.t}</button>`;
+  }).join('');
+
+  const ex = document.getElementById('q-explain');
+  if (reveal) {
+    ex.classList.remove('hidden');
+    ex.innerHTML = `<div class="ltr text-left text-sky-200"><b>Solution:</b> ${q.sol}</div>` + (q.trap ? `<div class="ltr text-left text-amber-300 text-xs"><b>⚠ Trap:</b> ${q.trap}</div>` : '');
+  } else ex.classList.add('hidden');
+
+  document.getElementById('exam-nav-grid').innerHTML = examList.map((_, i) => {
+    let bg = 'bg-slate-800 text-slate-300';
+    if (examSubmitted) bg = (examAnswers[i] !== undefined && examList[i].dispOpts[examAnswers[i]].ok) ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white';
+    else if (examAnswers[i] !== undefined) bg = 'bg-sky-600 text-white';
+    const ring = i === examIdx ? 'ring-2 ring-amber-400' : '';
+    return `<button onclick="examIdx=${i};renderExam()" class="h-7 rounded text-[11px] font-bold ${bg} ${ring}">${i+1}</button>`;
+  }).join('');
+}
+window.jumpFirstWrong = () => { const i = examList.findIndex((q, idx) => examAnswers[idx] === undefined || !q.dispOpts[examAnswers[idx]].ok); if (i !== -1) { examIdx = i; renderExam(); } };
+window.pickOpt = (oi) => {
+  if (examSubmitted) return;
+  examAnswers[examIdx] = oi;
+  renderExam();
+};
+document.getElementById('btn-exam-start').addEventListener('click', startExam);
+document.getElementById('exam-ch-filter').addEventListener('change', startExam);
+document.getElementById('exam-real-mode').addEventListener('change', renderExam);
+document.getElementById('btn-toggle-nav').addEventListener('click', () => document.getElementById('exam-nav-panel').classList.toggle('hidden'));
+document.getElementById('btn-first-unanswered').addEventListener('click', () => {
+  const i = examList.findIndex((_, idx) => examAnswers[idx] === undefined);
+  if (i !== -1) { examIdx = i; renderExam(); }
+});
+document.getElementById('btn-q-prev').addEventListener('click', () => { if (examIdx > 0) { examIdx--; renderExam(); } });
+document.getElementById('btn-q-next').addEventListener('click', () => { if (examIdx < examList.length - 1) { examIdx++; renderExam(); } });
+document.getElementById('btn-q-submit').addEventListener('click', () => {
+  examSubmitted = true; clearInterval(timerId);
+  let ok = 0;
+  examList.forEach((q, i) => { if (examAnswers[i] !== undefined && q.dispOpts[examAnswers[i]].ok) ok++; });
+  const pct = Math.round((ok / examList.length) * 100);
+  const b = document.getElementById('exam-result-banner');
+  b.classList.remove('hidden');
+  b.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><div class="text-lg font-extrabold text-emerald-200">النتيجة النهائية: ${ok} / ${examList.length} (${pct}%)</div><div class="text-xs text-slate-300">كل الإجابات والحلول الخطوة بخطوة ظهرت تحت كل سؤال — راجع بالأسهم أو من شبكة الأسئلة.</div></div><div class="flex gap-2"><button onclick="jumpFirstWrong()" class="btn-soft text-xs text-rose-200 border-rose-400/40">أول خطأ ✗</button><button onclick="startExam()" class="btn-soft text-xs">محاولة جديدة</button></div></div>`;
+  document.getElementById('exam-nav-panel').classList.remove('hidden');
+  renderExam();
+});
+
+// ==================== FORMULAS, NIGHT, FLASHCARDS, GLOSSARY ====================
+function renderFormulas(q='') {
+  const f = q.trim().toLowerCase();
+  const rows = FORMULAS_TBL.filter(r => !f || (r.ch+r.name+r.eq+r.cond).toLowerCase().includes(f));
+  document.getElementById('formulas-tbody').innerHTML = rows.map(r => `
+    <tr><td class="ltr font-bold text-sky-300">${r.ch}</td><td class="font-bold text-slate-100">${r.name}</td><td class="ltr font-mono text-left text-sky-100">${r.eq}</td><td class="ltr text-left text-xs text-amber-200">${r.cond}</td></tr>
+  `).join('');
+}
+document.getElementById('formula-search').addEventListener('input', e => renderFormulas(e.target.value));
+renderFormulas();
+
+document.getElementById('night-list').innerHTML = TRAPS_LIST.map(t => `
+  <div class="card p-4 space-y-1.5 border-r-4" style="border-right-color:#f59e0b;">
+    <div class="text-xs font-bold text-amber-300 ltr text-left">${t.ch}</div>
+    <div class="font-bold text-white ltr text-left">${t.title}</div>
+    <p class="text-sm text-slate-300 leading-relaxed ltr text-left">${t.body}</p>
+  </div>
+`).join('');
+
+let fcList = [...FLASHCARDS], fcIdx = 0;
+function renderFC() {
+  if (!fcList.length) return;
+  const f = fcList[fcIdx];
+  document.getElementById('fc-box').classList.remove('flipped');
+  document.getElementById('fc-count').textContent = `${fcIdx + 1} / ${fcList.length}`;
+  document.getElementById('fc-tag').textContent = `CH ${f.ch}`;
+  document.getElementById('fc-q').textContent = f.q;
+  document.getElementById('fc-a').textContent = f.a;
+}
+document.getElementById('fc-ch').addEventListener('change', e => {
+  const v = e.target.value;
+  fcList = v === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter(x => String(x.ch) === v);
+  fcIdx = 0; renderFC();
+});
+document.getElementById('fc-prev').addEventListener('click', () => { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; renderFC(); });
+document.getElementById('fc-next').addEventListener('click', () => { fcIdx = (fcIdx + 1) % fcList.length; renderFC(); });
+document.getElementById('fc-flip').addEventListener('click', () => document.getElementById('fc-box').classList.toggle('flipped'));
+renderFC();
+
+function renderGloss(q='') {
+  const f = q.trim().toLowerCase();
+  document.getElementById('gloss-grid').innerHTML = GLOSSARY
+    .filter(([en, ar, ch]) => !f || (en+ar+ch).toLowerCase().includes(f))
+    .map(([en, ar, ch]) => `<div class="p-3 rounded-xl border border-slate-700 bg-slate-900/60"><div class="flex justify-between items-center mb-1"><span class="ltr font-bold text-sky-200 text-sm">${en}</span><span class="text-[10px] text-slate-400 font-bold">${ch}</span></div><div class="text-xs text-slate-300">${ar}</div></div>`).join('');
+}
+document.getElementById('gloss-search').addEventListener('input', e => renderGloss(e.target.value));
+renderGloss();
+
+// ==================== SPOTLIGHT TOUR (عم جاوس 📐) ====================
+const TOUR_STEPS = [
+  { sel: '#hero-card', msg: 'أهلاً بيك يا بشمهندس! أنا عم جاوس 📐. هنا هتلاقي الـ 7 شباتر كاملين بشرح مبسّط، ومعمل تفاعلي، و70 سؤالاً بتصحيح وتفسير كامل.' },
+  { sel: '#home-quick-tools', msg: 'من هنا تدخل بسرعة على المعمل التفاعلي، جدول القوانين، مراجعة ليلة الامتحان، أو الـ 35 فلاش كارد.' },
+  { sel: '#home-ch-grid', msg: 'اضغط على أي شابتر لتبدأ المذاكرة صفحة بصفحة مع أمثلة محلولة وفخاخ الامتحان.' },
+  { sel: '#top-hdr', msg: 'الشريط العلوي فيه كل الأقسام — وممكن ترجع للبوابة الرئيسية أو تفتح ملف الـ PDF من «المزيد ▾».' },
+];
+let tourIdx = 0;
+function showTourStep() {
+  const st = TOUR_STEPS[tourIdx];
+  const el = document.querySelector(st.sel);
+  if (!el) return endTour();
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => {
+    const r = el.getBoundingClientRect();
+    const spot = document.getElementById('tour-spot');
+    const pop = document.getElementById('tour-pop');
+    spot.classList.remove('hidden'); pop.classList.remove('hidden');
+    spot.style.top = (r.top - 6) + 'px'; spot.style.left = (r.left - 6) + 'px';
+    spot.style.width = (r.width + 12) + 'px'; spot.style.height = (r.height + 12) + 'px';
+    const topPos = r.bottom + 14 + 170 < window.innerHeight ? r.bottom + 14 : Math.max(12, r.top - 175);
+    pop.style.top = topPos + 'px';
+    pop.style.left = Math.max(12, Math.min(window.innerWidth - 352, r.left)) + 'px';
+    document.getElementById('tour-step-lbl').textContent = `خطوة ${tourIdx + 1} من ${TOUR_STEPS.length}`;
+    document.getElementById('tour-msg').textContent = st.msg;
+    document.getElementById('tour-prev').disabled = tourIdx === 0;
+    document.getElementById('tour-next').textContent = tourIdx === TOUR_STEPS.length - 1 ? 'يلا نبدأ!' : 'التالي';
+  }, 180);
+}
+window.startTour = () => { showView('home'); tourIdx = 0; showTourStep(); };
+window.moveTour = (d) => {
+  tourIdx += d;
+  if (tourIdx >= TOUR_STEPS.length) return endTour();
+  if (tourIdx < 0) tourIdx = 0;
+  showTourStep();
+};
+window.endTour = () => {
+  document.getElementById('tour-spot').classList.add('hidden');
+  document.getElementById('tour-pop').classList.add('hidden');
+  localStorage.setItem('math1_gauss_tour_v1', '1');
+};
+
+
+// ==================== INTERACTIVE LABS ====================
+(function initLabs() {
+  // Tab switching
+  document.querySelectorAll('.lab-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.lab-pane').forEach(p => p.classList.add('hidden'));
+      btn.classList.add('active');
+      const target = document.getElementById('lab-' + btn.dataset.lab);
+      if (target) target.classList.remove('hidden');
+    });
+  });
+
+  // ---- LAB 1: Polar Circle Explorer ----
+  const polarSvg = document.getElementById('polar-svg');
+  const rhoIn = document.getElementById('pol-rho');
+  const alpIn = document.getElementById('pol-alp');
+  const aIn = document.getElementById('pol-a');
+
+  function renderPolar() {
+    const rho = parseFloat(rhoIn.value);
+    const alpDeg = parseFloat(alpIn.value);
+    const a = parseFloat(aIn.value);
+    const rad = alpDeg * Math.PI / 180;
+    const scale = 26;
+    document.getElementById('pol-rho-val').textContent = rho.toFixed(1);
+    document.getElementById('pol-alp-val').textContent = alpDeg + '°';
+    document.getElementById('pol-a-val').textContent = a.toFixed(1);
+
+    const cx = rho * Math.cos(rad) * scale;
+    const cy = -rho * Math.sin(rad) * scale;
+    const R = a * scale;
+    const yDist = Math.abs(rho * Math.sin(rad));
+
+    let g = '';
+    for (let r = 2; r <= 8; r += 2) {
+      g += `<circle cx="0" cy="0" r="${r*scale}" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>`;
+      g += `<text x="${r*scale+4}" y="-4" font-size="10" fill="#64748b">${r}</text>`;
+    }
+    for (let ang = 0; ang < 360; ang += 30) {
+      const ar = ang * Math.PI / 180;
+      const stroke = ang === 0 ? '#0f172a' : '#e2e8f0';
+      const sw = ang === 0 ? 1.8 : 1;
+      g += `<line x1="0" y1="0" x2="${235*Math.cos(ar)}" y2="${-235*Math.sin(ar)}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    }
+    // Polar axis arrow label
+    g += `<text x="200" y="18" font-size="11" font-weight="700" fill="#0f172a">Polar Axis (θ=0)</text>`;
+    g += `<text x="-12" y="16" font-size="11" font-weight="700" fill="#0f172a">O</text>`;
+    // Perpendicular distance from center to polar axis
+    g += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="0" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    // Radius vector rho
+    g += `<line x1="0" y1="0" x2="${cx}" y2="${cy}" stroke="#0284c7" stroke-width="2"/>`;
+    // Circle
+    g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(14,165,233,0.14)" stroke="#0369a1" stroke-width="2.5"/>`;
+    // Radius a line
+    g += `<line x1="${cx}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="#059669" stroke-width="1.8"/>`;
+    g += `<text x="${cx + R/2 - 8}" y="${cy - 6}" font-size="11" font-weight="700" fill="#047857">a=${a.toFixed(1)}</text>`;
+    // Pole & Center points
+    g += `<circle cx="0" cy="0" r="4" fill="#0f172a"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<text x="${cx+8}" y="${cy-8}" font-size="11" font-weight="700" fill="#0369a1">C(${rho.toFixed(1)}, ${alpDeg}°)</text>`;
+    polarSvg.innerHTML = g;
+
+    const rhs = (a*a - rho*rho).toFixed(2);
+    document.getElementById('pol-eq').textContent = `r² − ${(2*rho).toFixed(1)}r cos(θ − ${alpDeg}°) = ${rhs}`;
+
+    const hitsPole = Math.abs(a - rho) < 0.12;
+    const touchesAxis = Math.abs(a - yDist) < 0.12 && rho > 0.2;
+    let msgs = [];
+    if (hitsPole) msgs.push(`<span class="text-emerald-300 font-bold">✓ الدائرة تمر بالقطب O</span> (لأن a ≈ ρ = ${rho.toFixed(1)})`);
+    if (touchesAxis) msgs.push(`<span class="text-amber-300 font-bold">✓ الدائرة تمس المحور القطبي</span> (لأن a ≈ |ρ sin α| = ${yDist.toFixed(2)})`);
+    if (!msgs.length) msgs.push(`<span class="text-slate-300">المسافة للمحور القطبي |ρ sin α| = <b>${yDist.toFixed(2)}</b> — غيّر a ليطابقها أو يطابق ρ.</span>`);
+    document.getElementById('pol-status').innerHTML = msgs.join('<br>');
+  }
+  window.setPolarPreset = (r, al, a) => {
+    rhoIn.value = r; alpIn.value = al; aIn.value = a; renderPolar();
+  };
+  [rhoIn, alpIn, aIn].forEach(el => el.addEventListener('input', renderPolar));
+  renderPolar();
+
+  // ---- LAB 2: Binomial Root Approximator ----
+  const binPresets = {
+    cbrt29:    { label: '∛29', a: 27, b: 2,  n: 1/3, exact: Math.cbrt(29), note: 'a = 27 (3³) هو أقرب مكعب كامل للعدد 29.' },
+    root7_100: { label: '⁷√100', a: 128, b: -28, n: 1/7, exact: Math.pow(100, 1/7), note: 'a = 128 (2⁷) هو أقرب قوة سابعة، لذلك b = −28 سالب!' },
+    sqrt40:    { label: '√40', a: 36, b: 4,  n: 1/2, exact: Math.sqrt(40), note: 'تصحيح ص 4: المقام هو 36 (فـ b/a = 1/9) مش 26.' },
+    sqrt26:    { label: '√26', a: 25, b: 1,  n: 1/2, exact: Math.sqrt(26), note: 'مسألة بنك الأسئلة Q1: a = 25 و b = 1.' },
+  };
+  let curBin = 'cbrt29';
+  function renderBin() {
+    const p = binPresets[curBin];
+    const terms = parseInt(document.getElementById('bin-terms').value, 10);
+    document.getElementById('bin-terms-val').textContent = terms + (terms === 1 ? ' حد' : ' حدود');
+    const x = p.b / p.a;
+    const base = Math.pow(p.a, p.n);
+    document.getElementById('bin-details').innerHTML = `
+      <div class="ltr font-bold text-sky-200 text-base">${p.label} = ${base.toFixed(0)} · (1 + (${p.b}/${p.a}))<sup>${p.n === 0.5 ? '1/2' : (Math.abs(p.n-1/3)<0.01 ? '1/3' : '1/7')}</sup></div>
+      <div class="text-xs text-slate-300">${p.note}</div>
+      <div class="ltr text-xs text-emerald-300 font-semibold">x = b/a = ${x.toFixed(4)} &nbsp;⇒&nbsp; |x| = ${Math.abs(x).toFixed(4)} &lt; 1 ✓</div>
+    `;
+    let sum = 0, coef = 1, rows = [];
+    for (let k = 0; k < terms; k++) {
+      if (k > 0) coef *= (p.n - (k - 1)) / k;
+      sum += coef * Math.pow(x, k);
+      const val = base * sum;
+      const err = Math.abs(val - p.exact);
+      const pct = Math.max(4, Math.min(100, (1 - Math.min(err / p.exact, 1)) * 100));
+      rows.push(`
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs"><span class="text-slate-300">بعد ${k+1} ${k===0?'حد':'حدود'}</span><span class="ltr font-mono text-sky-200">${val.toFixed(5)} (خطأ: ${err.toFixed(5)})</span></div>
+          <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:#38bdf8;"></div></div>
+        </div>`);
+    }
+    const finalVal = base * sum;
+    document.getElementById('bin-bars').innerHTML = rows.join('');
+    document.getElementById('bin-err').innerHTML = `القيمة الدقيقة: <b class="ltr">${p.exact.toFixed(6)}</b> &nbsp;|&nbsp; التقريب بـ ${terms} ${terms===1?'حد':'حدود'}: <b class="ltr">${finalVal.toFixed(6)}</b> &nbsp;|&nbsp; نسبة الدقة: <b>${(100 - Math.abs(finalVal-p.exact)/p.exact*100).toFixed(3)}%</b>`;
+  }
+  document.querySelectorAll('#bin-presets button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#bin-presets button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      curBin = b.dataset.bin;
+      renderBin();
+    });
+  });
+  document.getElementById('bin-terms').addEventListener('input', renderBin);
+  renderBin();
+
+  // ---- LAB 3: Series Convergence Trainer ----
+  const seriesItems = [
+    { expr: '∑ 1 / n²', test: 'p-Series', verdict: 'Convergent', optsT: ['p-Series','Ratio Test','Alternating'], optsV: ['Convergent','Divergent'] },
+    { expr: '∑ 1 / n', test: 'p-Series', verdict: 'Divergent', optsT: ['p-Series','Root Test','Alternating'], optsV: ['Convergent','Divergent'] },
+    { expr: '∑ n! / 3ⁿ', test: 'Ratio Test', verdict: 'Divergent', optsT: ['Ratio Test','p-Series','Geometric'], optsV: ['Convergent','Divergent'] },
+    { expr: '∑ (−1)ⁿ / n', test: 'Alternating', verdict: 'Cond. Conv.', optsT: ['Alternating','Geometric','Root Test'], optsV: ['Abs. Conv.','Cond. Conv.','Divergent'] },
+    { expr: '∑ (2/5)ⁿ', test: 'Geometric', verdict: 'Convergent', optsT: ['Geometric','Alternating','Comparison'], optsV: ['Convergent','Divergent'] },
+    { expr: '∑ (−1)ⁿ 3ⁿ / n³', test: 'General Term', verdict: 'Divergent', optsT: ['General Term','p-Series','Alternating'], optsV: ['Cond. Conv.','Divergent'] },
+  ];
+  const sWrap = document.getElementById('series-list');
+  function renderSeries() {
+    sWrap.innerHTML = seriesItems.map((it, idx) => `
+      <div class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/50 space-y-2" id="s-card-${idx}">
+        <div class="ltr font-mono font-bold text-base text-sky-200">${it.expr}</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <select id="s-t-${idx}" class="bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-slate-200">
+            <option value="">-- الاختبار --</option>
+            ${it.optsT.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+          <select id="s-v-${idx}" class="bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-slate-200">
+            <option value="">-- الحكم --</option>
+            ${it.optsV.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>
+        <div class="text-xs hidden" id="s-fb-${idx}"></div>
+      </div>`).join('');
+    document.getElementById('series-score').classList.add('hidden');
+  }
+  document.getElementById('btn-check-series').addEventListener('click', () => {
+    let ok = 0;
+    seriesItems.forEach((it, idx) => {
+      const tv = document.getElementById(`s-t-${idx}`).value;
+      const vv = document.getElementById(`s-v-${idx}`).value;
+      const fb = document.getElementById(`s-fb-${idx}`);
+      const card = document.getElementById(`s-card-${idx}`);
+      fb.classList.remove('hidden');
+      if (tv === it.test && vv === it.verdict) {
+        ok++;
+        fb.className = 'text-xs text-emerald-300 font-semibold';
+        fb.textContent = `✓ صحيح (${it.test} ⇒ ${it.verdict})`;
+        card.style.borderColor = '#10b981';
+      } else {
+        fb.className = 'text-xs text-rose-300';
+        fb.textContent = `✗ الصواب: ${it.test} ⇒ ${it.verdict}`;
+        card.style.borderColor = '#f43f5e';
+      }
+    });
+    const sc = document.getElementById('series-score');
+    sc.classList.remove('hidden');
+    sc.className = `p-3 rounded-xl text-sm font-bold ${ok===seriesItems.length?'bg-emerald-500/15 text-emerald-200 border border-emerald-500/40':'bg-sky-500/15 text-sky-200 border border-sky-500/40'}`;
+    sc.textContent = `النتيجة: ${ok} من ${seriesItems.length}`;
+  });
+  document.getElementById('btn-reset-series').addEventListener('click', renderSeries);
+  renderSeries();
+
+  // ---- LAB 4: Match Formula <-> Concept ----
+  const matchPairs = [
+    { id: 'm1', l: '|x| < 1', r: 'شرط تقارب متسلسلة ذات الحدين' },
+    { id: 'm2', l: 'Δ = b² − 4ac < 0', r: 'تربيعية غير قابلة للتحليل (Bx + C)' },
+    { id: 'm3', l: 'φ(n+1) − φ(1)', r: 'مجموع المتسلسلة التلسكوبية' },
+    { id: 'm4', l: 'k > 1', r: 'شرط تقارب متسلسلة p' },
+    { id: 'm5', l: 'r(A) = r([A|B]) = n', r: 'حل وحيد لنظام خطي' },
+    { id: 'm6', l: 'a = |ρ sin α|', r: 'دائرة قطبية تمس المحور القطبي' },
+  ];
+  let selL = null, matched = new Set();
+  function shuffleArr(a) { return [...a].sort(() => Math.random() - 0.5); }
+  function renderMatch() {
+    selL = null; matched.clear();
+    document.getElementById('match-status').textContent = 'تم توصيل 0 من 6 أزواج';
+    const L = shuffleArr(matchPairs), R = shuffleArr(matchPairs);
+    document.getElementById('match-left').innerHTML = L.map(p => `<button class="match-btn ltr font-mono" data-side="l" data-id="${p.id}">${p.l}</button>`).join('');
+    document.getElementById('match-right').innerHTML = R.map(p => `<button class="match-btn" data-side="r" data-id="${p.id}">${p.r}</button>`).join('');
+    document.querySelectorAll('.match-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (matched.has(btn.dataset.id)) return;
+        if (btn.dataset.side === 'l') {
+          document.querySelectorAll('[data-side="l"]').forEach(x => x.classList.remove('selected'));
+          btn.classList.add('selected');
+          selL = btn.dataset.id;
+        } else if (selL) {
+          if (selL === btn.dataset.id) {
+            matched.add(selL);
+            document.querySelectorAll(`.match-btn[data-id="${selL}"]`).forEach(x => { x.classList.remove('selected'); x.classList.add('done'); });
+            selL = null;
+            document.getElementById('match-status').textContent = `تم توصيل ${matched.size} من 6 أزواج` + (matched.size === 6 ? ' 🎉 ممتاز!' : '');
+          } else {
+            btn.classList.add('wrong');
+            setTimeout(() => btn.classList.remove('wrong'), 450);
+          }
+        }
+      });
+    });
+  }
+  document.getElementById('btn-reset-match').addEventListener('click', renderMatch);
+  renderMatch();
+
+  // ---- LAB 5: Order the Steps ----
+  const orderSets = {
+    binom: [
+      { id: 1, title: 'مقارنة T₁ = nx و T₂', sub: 'استخراج معادلتين في n و x' },
+      { id: 2, title: 'إيجاد قيمة n ثم x', sub: 'القسمة لحذف x وحلّها لـ n' },
+      { id: 3, title: 'التحقق من |x| < 1', sub: 'شرط التقارب الإلزامي' },
+      { id: 4, title: 'حساب Sum = (1+x)ⁿ', sub: 'التعويض المباشر لإيجاد المجموع' },
+    ],
+    pf: [
+      { id: 1, title: 'فحص الدرجات', sub: 'قسمة مطوّلة لو deg(P) ≥ deg(Q)' },
+      { id: 2, title: 'تحليل المقام', sub: 'خطي / مكرّر / تربيعي Δ<0' },
+      { id: 3, title: 'إيجاد الثوابت', sub: 'بالتعويض أو مقارنة المعاملات' },
+      { id: 4, title: 'التحقق العددي', sub: 'عوّض x = 0 أو قيمة سهلة' },
+    ],
+    gauss: [
+      { id: 1, title: 'المصفوفة الموسّعة [A|B]', sub: 'ترتيب المعاملات والثوابت' },
+      { id: 2, title: 'التصفير أسفل المحاور', sub: 'عمليات الصف البسيطة (REF)' },
+      { id: 3, title: 'فحص الرتبة r(A) و r([A|B])', sub: 'وحيد / لا نهائي / لا حل' },
+      { id: 4, title: 'التعويض العكسي أو RREF', sub: 'استخراج قيم المجاهيل' },
+    ],
+  };
+  let curOrder = [], placed = [];
+  function renderOrder() {
+    const key = document.getElementById('order-set').value;
+    const hide = document.getElementById('order-hide-labels').checked;
+    const target = orderSets[key];
+    const slotsEl = document.getElementById('order-slots');
+    const poolEl = document.getElementById('order-pool');
+    slotsEl.innerHTML = target.map((_, i) => {
+      const item = placed[i];
+      if (!item) return `<div class="order-slot empty"><span>الخطوة ${i+1}</span></div>`;
+      return `<button class="order-slot filled" data-rm="${i}"><span class="text-sky-300 font-bold text-xs">#${i+1}</span><div class="font-bold text-sm">${hide ? 'خطوة ' + item.id : item.title}</div><div class="text-xs text-slate-400">${item.sub}</div></button>`;
+    }).join('');
+    const usedIds = new Set(placed.filter(Boolean).map(x => x.id));
+    poolEl.innerHTML = curOrder.filter(x => !usedIds.has(x.id)).map(item => `
+      <button class="order-card" data-add="${item.id}"><div class="font-bold text-sm">${hide ? 'بطاقة' : item.title}</div><div class="text-xs text-slate-400">${item.sub}</div></button>
+    `).join('');
+    poolEl.querySelectorAll('[data-add]').forEach(b => {
+      b.addEventListener('click', () => {
+        const nextIdx = placed.findIndex(x => !x);
+        if (nextIdx === -1) return;
+        placed[nextIdx] = target.find(x => x.id === Number(b.dataset.add));
+        renderOrder();
+      });
+    });
+    slotsEl.querySelectorAll('[data-rm]').forEach(b => {
+      b.addEventListener('click', () => { placed[Number(b.dataset.rm)] = null; renderOrder(); });
+    });
+  }
+  function resetOrder() {
+    const key = document.getElementById('order-set').value;
+    curOrder = shuffleArr(orderSets[key]);
+    placed = orderSets[key].map(() => null);
+    document.getElementById('order-feedback').classList.add('hidden');
+    renderOrder();
+  }
+  document.getElementById('order-set').addEventListener('change', resetOrder);
+  document.getElementById('order-hide-labels').addEventListener('change', renderOrder);
+  document.getElementById('btn-reset-order').addEventListener('click', resetOrder);
+  document.getElementById('btn-check-order').addEventListener('click', () => {
+    const fb = document.getElementById('order-feedback');
+    fb.classList.remove('hidden');
+    if (placed.some(x => !x)) {
+      fb.className = 'p-3 rounded-xl text-sm font-bold bg-amber-500/15 text-amber-200 border border-amber-500/40';
+      fb.textContent = 'أكمل جميع الخانات أولاً قبل التصحيح.';
+      return;
+    }
+    const ok = placed.every((x, i) => x.id === i + 1);
+    fb.className = `p-3 rounded-xl text-sm font-bold ${ok ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-500/40' : 'bg-rose-500/15 text-rose-200 border border-rose-500/40'}`;
+    fb.textContent = ok ? '✓ ترتيب صحيح 100%! ممتاز يا بشمهندس.' : '✗ في خطوة أو أكتر مش في مكانها — اضغط عليها لإرجاعها وحاول تاني.';
+  });
+  resetOrder();
+})();
+
+
+// Initial render + auto-launch tour on first visit
+renderHome();
+if (!localStorage.getItem('math1_gauss_tour_v1')) {
+  setTimeout(() => startTour(), 650);
+}
+</script>
+</body>
+</html>
